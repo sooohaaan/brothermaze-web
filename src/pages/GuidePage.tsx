@@ -4,6 +4,7 @@ import { Button, Container, SplitWords, cx } from "../shared/ui"
 import { GUIDE_HOME, type GuideSlug } from "../sites"
 import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
 import { docHref } from "../guide/blocks"
+import logoBomyeon from "../assets/logo-bomyeon.png"
 
 /*
  * 광고해요 서비스 이용 가이드 — 노션 가이드를 광고해요 홈페이지와 같은
@@ -99,6 +100,15 @@ function Hub({ missing }: { missing?: boolean }) {
                         className="group flex h-full flex-col justify-between gap-8 rounded-[32px] bg-fill-2 p-7 ring-1 ring-line transition-colors hover:bg-fill md:p-8"
                       >
                         <div>
+                          {/* 다른 문서 카드와 달리 보면소득 앱으로 가는 카드라 앱 아이콘을 붙입니다. */}
+                          <img
+                            src={logoBomyeon}
+                            alt=""
+                            width={48}
+                            height={48}
+                            loading="lazy"
+                            className="mb-4 block size-12 rounded-[14px] shadow-card"
+                          />
                           <p className="text-[13px] font-semibold text-ink-3">광고가 노출되는 곳</p>
                           <h3 className="mt-2 text-[20px] leading-[1.45] font-bold text-ink md:text-[22px]">
                             보면소득 둘러보기

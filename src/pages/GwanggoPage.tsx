@@ -1,5 +1,6 @@
 import {
   ADHAEYO_FAQ,
+  AD_DIFFERENCES,
   AD_LENGTHS,
   AD_PRICE,
   COMPANY,
@@ -107,21 +108,6 @@ function UseCases() {
 }
 
 /* ── 03 무엇이 다른가요 — 합리적인 과금 구조 ─────────────── */
-const differences = [
-  {
-    title: "노출은 무료예요",
-    desc: "광고가 보이는 것만으로는 한 푼도 내지 않아요. 소재가 아무리 많이 노출돼도 0원입니다.",
-  },
-  {
-    title: "끝까지 본 광고에만 냅니다",
-    desc: "영상 광고는 완전 시청한 광고마다 과금돼요. 15초 광고 기준 딱 15원입니다.",
-  },
-  {
-    title: "중간에 넘기면 0원이에요",
-    desc: "스킵하거나 끝까지 보지 않은 시청에는 과금하지 않아요. 예산이 새는 곳이 없습니다.",
-  },
-]
-
 function Why() {
   return (
     <Section id="value" tone="gray" label="본 만큼만 내는 합리적인 광고">
@@ -142,7 +128,7 @@ function Why() {
           />
         </div>
         <div className="mt-10 grid gap-4 md:mt-0 md:gap-6">
-        {differences.map((d) => (
+        {AD_DIFFERENCES.map((d) => (
           <div
             key={d.title}
             className="rounded-card bg-surface p-6 shadow-card md:p-8"

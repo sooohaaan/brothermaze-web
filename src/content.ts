@@ -33,6 +33,22 @@ export const AD_PRICE_STEP = 25
 export const AD_MAX_SECONDS = 600
 export const BANNER_CPC = 5 // 배너 클릭 1건 최소 단가 [확정]
 
+/* 광고해요 과금 구조의 차이 — 광고해요 홈 02 섹션과 이용 가이드 소개에서 함께 씁니다. */
+export const AD_DIFFERENCES = [
+  {
+    title: "노출은 무료예요",
+    desc: "광고가 보이는 것만으로는 한 푼도 내지 않아요. 소재가 아무리 많이 노출돼도 0원입니다.",
+  },
+  {
+    title: "끝까지 본 광고에만 냅니다",
+    desc: `영상 광고는 완전 시청한 광고마다 과금돼요. 15초 광고 기준 딱 ${AD_PRICE[15]}원입니다.`,
+  },
+  {
+    title: "중간에 넘기면 0원이에요",
+    desc: "스킵하거나 끝까지 보지 않은 시청에는 과금하지 않아요. 예산이 새는 곳이 없습니다.",
+  },
+]
+
 /* 소득 계산기 가정 */
 export const CALC = {
   perMinute: 45, // 60초 광고를 이어서 볼 때 1분 45원 [확정 단가 기준]

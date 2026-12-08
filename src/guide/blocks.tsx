@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import { cx } from "../shared/ui"
+import { AD_DIFFERENCES, AD_LENGTHS, AD_PRICE, REWARD } from "../content"
+import { Check, cx } from "../shared/ui"
 import { guidePath, type GuideSlug } from "../sites"
 
 export const docHref = (slug?: GuideSlug, at?: string) =>
@@ -412,5 +413,71 @@ export function Glossary({ items }: { items: [string, ReactNode][] }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+/* 과금 구조 — 광고해요 홈 02 섹션의 체크 목록을 가이드 본문 폭에 맞춰 옮겼습니다. */
+export function Differences() {
+  return (
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-fill-2 ring-1 ring-line">
+      {AD_DIFFERENCES.map((d) => (
+        <li key={d.title} className="flex gap-3 px-5 py-4 md:gap-4 md:px-6 md:py-5">
+          <Check className="mt-0.5 size-6 text-brand-600" />
+          <div className="min-w-0">
+            <p className="text-[17px] leading-[1.5] font-bold text-ink">{d.title}</p>
+            <p className="mt-1 text-[15px] leading-[1.7] text-ink-2 md:text-base">{d.desc}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/* 영상 광고 과금 그림 — 광고해요 홈 03 섹션의 두 그림(광고비 나눔 막대, 끝까지
+ * 가는 재생 막대)입니다. reveal-children 안에 두어 화면에 들어오면 막대가 차오릅니다. */
+const VIEWER_SHARE = Math.round((REWARD[15] / AD_PRICE[15]) * 100)
+
+export function VideoBilling() {
+  return (
+    <div className="reveal-children grid gap-4 md:grid-cols-2">
+      <div className="flex flex-col rounded-2xl bg-fill-2 p-5 ring-1 ring-line md:p-6">
+        <p className="text-[17px] leading-[1.5] font-bold text-ink">끝까지 본 시청만 과금돼요</p>
+        <p className="mt-1 text-[15px] leading-[1.7] text-ink-2">
+          재생 막대가 끝에 닿아야 광고비가 나가요. 중간에 넘기면 0원이에요.
+        </p>
+        <div className="mt-auto pt-6" aria-hidden>
+          <div className="relative h-2 rounded-full bg-line">
+            <div className="seek absolute inset-y-0 left-0 rounded-full bg-brand-600">
+              <span className="absolute top-1/2 right-0 size-4 translate-x-1/2 -translate-y-1/2 rounded-full bg-surface ring-2 ring-brand-600" />
+            </div>
+          </div>
+          <div className="mt-3 flex justify-between text-[13px] text-ink-2">
+            <span className="num">0:00</span>
+            <span className="font-semibold text-brand-700">끝까지 봄</span>
+            <span className="num">0:{String(AD_LENGTHS[0]).padStart(2, "0")}</span>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-col rounded-2xl bg-fill-2 p-5 ring-1 ring-line md:p-6">
+        <p className="text-[17px] leading-[1.5] font-bold text-ink">광고비가 시청자에게 돌아가요</p>
+        <p className="mt-1 text-[15px] leading-[1.7] text-ink-2">
+          15초 광고 기준 끝까지 본 1건 {AD_PRICE[15]}원 중 {REWARD[15]}원이 광고를 본
+          사람의 소득이 돼요.
+        </p>
+        <div className="mt-auto pt-6" aria-hidden>
+          <div className="h-2 overflow-hidden rounded-full bg-line">
+            <div className="fill h-full rounded-full bg-brand-600" style={{ width: `${VIEWER_SHARE}%` }} />
+          </div>
+          <div className="mt-3 flex justify-between text-[13px] text-ink-2">
+            <span>
+              시청자에게 <b className="num text-ink">{REWARD[15]}원</b>
+            </span>
+            <span>
+              운영·노출 <b className="num text-ink">{AD_PRICE[15] - REWARD[15]}원</b>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
