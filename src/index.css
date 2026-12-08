@@ -52,6 +52,13 @@
     scroll-padding-top: 88px;
   }
 
+  /* 가이드 문서(모바일)는 헤더 아래에 현재 단락 막대가 붙어서 그만큼 더 띄웁니다. */
+  @media (max-width: 1023.98px) {
+    html:has([data-section-bar]) {
+      scroll-padding-top: 128px;
+    }
+  }
+
   body {
     background: var(--color-ground);
     color: var(--color-ink);

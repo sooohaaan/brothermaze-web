@@ -487,32 +487,49 @@ export function VideoBilling() {
 export type FlowStep = { title: ReactNode; desc: ReactNode; tone?: "main" | "muted" }
 
 export function Flow({ steps, label }: { steps: FlowStep[]; label: string }) {
+  /* 단계가 5개 이상이면 본문 폭(최대 780px)에서 가로로 놓기엔 카드가 너무 좁아져,
+   * 늘 세로로 쌓고 md 부터는 한 줄에 제목과 설명을 나란히 둡니다. */
+  const wide = steps.length >= 5
   return (
-    <ol aria-label={label} className="grid gap-2 md:flex md:items-stretch md:gap-0">
+    <ol
+      aria-label={label}
+      className={cx("grid", wide ? "gap-1.5" : "gap-2 md:flex md:items-stretch md:gap-0")}
+    >
       {steps.map((s, i) => (
         <li key={i} className="contents">
           <div
             className={cx(
-              "flex-1 rounded-2xl px-4 py-4 ring-1 md:py-5",
+              "flex-1 rounded-2xl px-4 py-4 ring-1",
+              wide ? "md:flex md:items-center md:gap-4 md:py-3.5" : "md:py-5",
               s.tone === "muted" ? "bg-surface ring-line" : "bg-brand-50 ring-brand-100",
             )}
           >
-            <p className="flex items-center gap-2 text-[15px] leading-[1.45] font-bold text-ink">
+            <p
+              className={cx(
+                "flex items-center gap-2 text-[15px] leading-[1.45] font-bold text-ink",
+                wide && "md:w-32 md:shrink-0",
+              )}
+            >
               <span
                 className={cx(
                   "num grid size-6 shrink-0 place-items-center rounded-full text-[13px]",
-                  s.tone === "muted" ? "bg-fill text-ink-2" : "bg-brand-600 text-white",
+                  s.tone === "muted" ? "bg-fill text-ink-2" : "bg-brand-700 text-white",
                 )}
               >
                 {i + 1}
               </span>
               {s.title}
             </p>
-            <p className="mt-1.5 text-[14px] leading-[1.6] text-ink-2">{s.desc}</p>
+            <p className={cx("mt-1.5 text-[14px] leading-[1.6] text-ink-2", wide && "md:mt-0 md:text-[15px]")}>
+              {s.desc}
+            </p>
           </div>
           {i < steps.length - 1 && (
-            <span aria-hidden className="grid place-items-center text-ink-3 md:w-7 md:shrink-0">
-              <svg viewBox="0 0 20 20" className="size-5 rotate-90 md:rotate-0" fill="none">
+            <span
+              aria-hidden
+              className={cx("grid place-items-center text-ink-3", !wide && "md:w-7 md:shrink-0")}
+            >
+              <svg viewBox="0 0 20 20" className={cx("rotate-90", wide ? "size-4" : "size-5 md:rotate-0")} fill="none">
                 <path d="M4 10h11M11 5.5L15.5 10 11 14.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
@@ -596,18 +613,19 @@ export function RatioFrames({
 /* 카테고리 목차 카드 — 긴 규정 목록 앞에 두어 바로 해당 항목으로 갑니다. */
 export function IndexCards({ items }: { items: { id: string; title: string; count: number }[] }) {
   return (
-    <ol className="grid gap-2 sm:grid-cols-2">
+    <ol className="grid grid-cols-2 gap-2">
       {items.map((it, i) => (
         <li key={it.id}>
           <a
             href={`#${it.id}`}
-            className="group flex min-h-13 items-center gap-3 rounded-xl bg-surface px-4 py-3 ring-1 ring-line transition-colors hover:bg-fill-2"
+            className="group flex h-full min-h-12 items-center gap-2 rounded-xl bg-surface px-3 py-2.5 ring-1 ring-line transition-colors hover:bg-fill-2 sm:min-h-13 sm:gap-3 sm:px-4 sm:py-3"
           >
-            <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700">
+            <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700 sm:size-7 sm:text-[13px]">
               {i + 1}
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-[1.45] font-semibold text-ink">{it.title}</span>
-            <span className="num shrink-0 text-[13px] font-semibold text-ink-3">{it.count}개</span>
+            <span className="min-w-0 flex-1 text-[14px] leading-[1.4] font-semibold text-ink sm:text-[15px]">{it.title}</span>
+            {/* 좁은 화면 2열에서는 개수를 빼서 제목 자리를 넓힙니다. */}
+            <span className="num hidden shrink-0 text-[13px] font-semibold text-ink-3 sm:inline">{it.count}개</span>
           </a>
         </li>
       ))}
