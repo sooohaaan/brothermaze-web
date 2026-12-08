@@ -19,6 +19,10 @@ import {
   Steps,
   Differences,
   VideoBilling,
+  Flow,
+  CalcCard,
+  RatioFrames,
+  IndexCards,
 } from "./blocks"
 
 import signup0 from "../assets/guide/signup-0.webp"
@@ -50,7 +54,13 @@ export const GROUPS: { id: GuideGroup; title: string }[] = [
   { id: "help", title: "정책·도움말" },
 ]
 
-export type GuideSection = { id: string; title: string; body: ReactNode }
+export type GuideSection = {
+  id: string
+  title: string
+  body: ReactNode
+  /* 목차에 함께 보일 소제목 — 긴 단락 안에서 바로 이동할 때 */
+  subs?: { id: string; title: string }[]
+}
 
 export type GuideDoc = {
   slug: GuideSlug
@@ -345,12 +355,10 @@ const about: GuideDoc = {
             items={[
               "영상 파일이나 이미지로 영상 광고를 등록할 수 있어요.",
               <>
-                <B>
-                  영상이 끝나면 유튜브, 블로그, 인스타, 홈페이지 등 원하는 연결
-                  페이지 URL로 이용자를 이동시킬 수 있어서, 구독자 수, 좋아요
-                  클릭, 블로그 조회, 상품 구매 유도 등 원하는 광고 성과를 높일 수
-                  있어요.
-                </B>
+                영상이 끝나면 유튜브, 블로그, 인스타, 홈페이지 등{" "}
+                <B>원하는 연결 페이지 URL로 이용자를 이동</B>시킬 수 있어서, 구독자
+                수, 좋아요 클릭, 블로그 조회, 상품 구매 유도 등 원하는 광고 성과를
+                높일 수 있어요.
               </>,
               "처음부터 끝까지 광고를 다 봤을 때만 과금돼요. 영상을 끝까지 보지 않으면 광고비도 없고, 광고 소재 노출은 무료로 계속돼요.",
             ]}
@@ -409,6 +417,16 @@ const about: GuideDoc = {
               "구매를 확인하는 방법으로 숫자코드나 QR코드를 써요. 광고 목록에서 코드를 내려받을 수 있어요.",
             ]}
           />
+          <Flow
+            label="구매 광고가 과금되는 흐름"
+            steps={[
+              { title: "매장 알리기", desc: "사면소득 탭에 배너와 광고 페이지가 보여요." },
+              { title: "매장에서 구매", desc: "광고를 본 사람이 매장을 찾아 구매해요." },
+              { title: "구매 확인", desc: "숫자코드나 QR코드로 구매를 확인해요." },
+              { title: "리워드·과금", desc: "산 사람은 리워드를 받고, 구매 1건만큼 광고비가 나가요." },
+            ]}
+          />
+          <GoDoc to="register" at="settings">구매 광고 예산과 단가 설정 살펴보기</GoDoc>
         </>
       ),
     },
@@ -498,6 +516,14 @@ const register: GuideDoc = {
             ["썸네일 (필수)", "1000 × 500px (가로 2 : 세로 1)"],
           ]}
         />
+        <RatioFrames
+          label="영상 소재 화면 비율"
+          items={[
+            { name: "가로형 영상", ratio: [16, 9], size: "1280 × 720" },
+            { name: "세로형 영상", ratio: [3, 5], size: "360 × 600" },
+            { name: "썸네일", ratio: [2, 1], size: "1000 × 500px", tone: "muted" },
+          ]}
+        />
         <H3>광고 문구</H3>
         <DataTable
           caption="영상 광고 문구 글자 수"
@@ -551,6 +577,13 @@ const register: GuideDoc = {
             rows={[
               ["일반 배너형", "9 : 2.5", "720 × 200px", "5원"],
               ["프리미엄 배너형", "9 : 4", "720 × 320px", "7원"],
+            ]}
+          />
+          <RatioFrames
+            label="배너 유형별 비율"
+            items={[
+              { name: "일반 배너형", ratio: [9, 2.5], size: "720 × 200px", tone: "muted" },
+              { name: "프리미엄 배너형", ratio: [9, 4], size: "720 × 320px" },
             ]}
           />
           <P>
@@ -827,6 +860,7 @@ const review: GuideDoc = {
     {
       id: "rules",
       title: "광고 집행 준수 가이드",
+      subs: RULES.map((r, i) => ({ id: `rule-${i + 1}`, title: r.title })),
       body: (
         <>
           <P>
@@ -839,15 +873,22 @@ const review: GuideDoc = {
             광고 집행이 중단될 수 있으며, 이로 인한 불이익은 회사가 책임지거나
             보상하지 않습니다.
           </Callout>
-          <div className="grid gap-8">
+          <IndexCards
+            items={RULES.map((r, i) => ({ id: `rule-${i + 1}`, title: r.title, count: r.items.length }))}
+          />
+          <div className="grid gap-4">
             {RULES.map((r, i) => (
-              <div key={r.title}>
+              <div
+                key={r.title}
+                id={`rule-${i + 1}`}
+                className="rounded-2xl bg-surface p-5 ring-1 ring-line md:p-6"
+              >
                 <H3>
                   <span className="num mr-2 text-brand-700">{i + 1}</span>
                   {r.title}
                 </H3>
                 <Bullets className="mt-3" items={r.items} />
-                {r.note && <div className="mt-3">{r.note}</div>}
+                {r.note && <div className="mt-4">{r.note}</div>}
               </div>
             ))}
           </div>
@@ -1374,6 +1415,16 @@ const charge: GuideDoc = {
       title: "광고비가 쓰이는 방식",
       body: (
         <>
+          <Flow
+            label="광고비 흐름"
+            steps={[
+              { title: "충전", desc: "결제한 금액이 광고비 잔액에 쌓여요." },
+              { title: "예산 결제", desc: "광고 예산 전체가 잔액에서 바로 빠져요." },
+              { title: "광고 집행", desc: "결제한 예산 안에서 광고가 노출돼요." },
+              { title: "반환", desc: "취소·중단하면 남은 예산이 충전한 광고비로 돌아와요.", tone: "muted" },
+              { title: "환불", desc: "충전한 광고비를 수수료 5%를 빼고 돌려받아요.", tone: "muted" },
+            ]}
+          />
           <Bullets
             items={[
               "광고를 등록하고 [광고예산 결제하기]를 누르면, 정한 광고 예산 전체가 그 자리에서 잔액에서 빠져나가요.",
@@ -1408,18 +1459,38 @@ const charge: GuideDoc = {
       title: "광고비 환불",
       body: (
         <>
+          <H3>신청 전에 확인해 주세요</H3>
           <Bullets
             items={[
               "환불은 광고 계정의 마스터이용자만 신청할 수 있어요.",
               "집행 중인 광고가 있으면 환불을 신청할 수 없어요. 집행 중인 광고를 중단하고 다음 날 다시 신청해 주세요.",
               "환불을 신청할 때 환불 사유를 골라 주세요.",
+            ]}
+          />
+          <H3>돌려받는 금액</H3>
+          <Bullets
+            items={[
               "충전한 광고비 잔액 전체를 한 번에 환불해요. 일부만 환불할 수는 없어요.",
               "환불 금액의 5%가 환불 수수료로 빠지고, 충전할 때 낸 부가가치세는 남은 잔액만큼 함께 돌려드려요.",
-              "카드로 결제한 금액은 카드 결제 취소로(영업일 D+1 17시 기준), 계좌로 입금한 금액은 등록한 환불 계좌로 5영업일 안에 돌려드려요.",
               "기타 광고비는 환불되지 않아요.",
             ]}
           />
-          <GoDoc to="policy" at="refund">운영 정책 · 광고비 환불 규정과 계산 예시</GoDoc>
+          <CalcCard
+            title="예시 — 충전한 광고비 잔액 10만 원을 환불하면"
+            rows={[
+              ["충전한 광고비 잔액", "+ 100,000원"],
+              ["부가가치세 (잔액의 10%)", "+ 10,000원"],
+              ["환불 수수료 (잔액의 5%)", "− 5,000원"],
+            ]}
+            total={["돌려받는 금액", "105,000원"]}
+          />
+          <H3>돌려받는 방법</H3>
+          <Bullets
+            items={[
+              "카드로 결제한 금액은 카드 결제 취소로(영업일 D+1 17시 기준), 계좌로 입금한 금액은 등록한 환불 계좌로 5영업일 안에 돌려드려요.",
+            ]}
+          />
+          <GoDoc to="policy" at="refund">운영 정책 · 광고비 환불 규정</GoDoc>
         </>
       ),
     },

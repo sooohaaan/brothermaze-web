@@ -43,7 +43,7 @@ export default function GuidePage({ slug, missing, open }: Props) {
     <main id="main" onClick={onClick}>
       {slug ? <DocView doc={docBySlug(slug)} /> : <Hub missing={missing} />}
       {slug ? <ToTop /> : null}
-      <Contact />
+      {slug ? <ContactSlim /> : <Contact />}
     </main>
   )
 }
@@ -59,6 +59,8 @@ function Hub({ missing }: { missing?: boolean }) {
               찾는 문서가 없어요. 주소가 바뀌었을 수 있어요. 아래 목록에서 문서를 골라 주세요.
             </p>
           )}
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-20">
+          <div>
           <p className="text-[15px] font-semibold text-ink-3">광고해요 이용 가이드</p>
           <h1 className="reveal-words mt-4 text-[32px] leading-[1.3] font-bold tracking-[-0.01em] text-ink-strong md:text-[48px] 2xl:text-[56px]">
             <SplitWords>
@@ -71,6 +73,9 @@ function Hub({ missing }: { missing?: boolean }) {
             {GUIDE_HOME.description} 가입부터 첫 광고 집행까지 필요한 내용을
             순서대로 담았어요.
           </p>
+          </div>
+          <Journey />
+          </div>
         </Container>
       </section>
 
@@ -78,6 +83,9 @@ function Hub({ missing }: { missing?: boolean }) {
         <Container className="reveal-children grid gap-14 md:gap-20">
           {GROUPS.map((g, gi) => {
             const docs = DOCS.filter((d) => d.group === g.id)
+            /* 보면소득 카드까지 센 개수가 3의 배수일 때만 3열 — 그 밖에는 2열로 두어
+             * 마지막 줄에 카드 하나만 남지 않게 합니다. */
+            const count = docs.length + (g.id === "start" ? 1 : 0)
             return (
               <div key={g.id}>
                 <div className="flex items-baseline gap-3">
@@ -88,7 +96,7 @@ function Hub({ missing }: { missing?: boolean }) {
                     {g.title}
                   </h2>
                 </div>
-                <ul className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+                <ul className={cx("mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-5", count % 3 === 0 && "xl:grid-cols-3")}>
                   {docs.map((d) => (
                     <li key={d.slug}>
                       <DocCard doc={d} />
@@ -98,7 +106,7 @@ function Hub({ missing }: { missing?: boolean }) {
                     <li>
                       <a
                         href={import.meta.env.BASE_URL}
-                        className="group flex h-full flex-col justify-between gap-8 rounded-[32px] bg-fill-2 p-7 ring-1 ring-line transition-colors hover:bg-fill md:p-8"
+                        className="group relative flex h-full flex-col justify-between gap-8 rounded-[32px] bg-fill-2 p-6 ring-1 ring-line transition-colors hover:bg-fill md:p-8"
                       >
                         <div>
                           {/* 다른 문서 카드와 달리 보면소득 앱으로 가는 카드라 앱 아이콘을 붙입니다. */}
@@ -118,7 +126,7 @@ function Hub({ missing }: { missing?: boolean }) {
                             내 광고를 보게 될 사람들이 쓰는 앱이에요.
                           </p>
                         </div>
-                        <Chevron className="self-end" />
+                        <Chevron className="absolute top-6 right-6 md:static md:self-end" />
                       </a>
                     </li>
                   )}
@@ -132,24 +140,58 @@ function Hub({ missing }: { missing?: boolean }) {
   )
 }
 
+/* 첫 광고까지의 순서 — 넓은 화면에서 히어로 오른쪽을 채우고, 각 단계 문서로 바로 갑니다. */
+const JOURNEY: { slug: GuideSlug; label: string }[] = [
+  { slug: "signup", label: "가입하고 광고 계정 만들기" },
+  { slug: "charge", label: "광고비 충전하기" },
+  { slug: "register", label: "광고 등록하기" },
+  { slug: "review", label: "소재 심사 받기" },
+  { slug: "performance", label: "성과 확인하기" },
+]
+
+function Journey() {
+  return (
+    <nav aria-label="첫 광고까지 5단계" className="hidden rounded-[32px] bg-fill-2 p-6 ring-1 ring-line lg:block">
+      <p className="px-2 text-[15px] font-bold text-ink">첫 광고까지 5단계</p>
+      <ol className="mt-3 grid">
+        {JOURNEY.map((j, i) => (
+          <li key={j.slug} className="relative">
+            {i < JOURNEY.length - 1 && (
+              <span aria-hidden className="absolute top-[60px] bottom-[-4px] left-[31.5px] w-px bg-brand-100" />
+            )}
+            <a
+              href={docHref(j.slug)}
+              data-doc={j.slug}
+              className="group flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface"
+            >
+              <DocIcon slug={j.slug} />
+              <span className="min-w-0 flex-1">
+                <span className="num block text-[13px] font-bold text-brand-700">STEP {i + 1}</span>
+                <span className="block text-[16px] font-bold text-ink group-hover:text-brand-700">{j.label}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
 function DocCard({ doc }: { doc: GuideDoc }) {
   return (
     <a
       href={docHref(doc.slug)}
       data-doc={doc.slug}
-      className="group flex h-full flex-col justify-between gap-8 rounded-[32px] bg-surface p-7 shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-float md:p-8"
+      className="group relative flex h-full flex-col justify-between gap-8 rounded-[32px] bg-surface p-6 shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-float md:p-8"
     >
       <div>
         <DocIcon slug={doc.slug} className="mb-4" />
-        <p className="text-[13px] font-semibold text-brand-700">
-          {GROUPS.find((g) => g.id === doc.group)!.title}
-        </p>
-        <h3 className="mt-2 text-[20px] leading-[1.45] font-bold text-ink md:text-[22px]">
+        <h3 className="text-[20px] leading-[1.45] font-bold text-ink md:text-[22px]">
           {doc.title}
         </h3>
         <p className="mt-2 text-[15px] leading-[1.6] text-ink-2">{doc.lead}</p>
       </div>
-      <Chevron className="self-end" />
+      <Chevron className="absolute top-6 right-6 md:static md:self-end" />
     </a>
   )
 }
@@ -204,7 +246,7 @@ function useActiveSection(ids: string[]) {
 }
 
 function DocView({ doc }: { doc: GuideDoc }) {
-  const ids = doc.sections.map((s) => s.id)
+  const ids = doc.sections.flatMap((s) => [s.id, ...(s.subs ?? []).map((t) => t.id)])
   const active = useActiveSection(ids)
 
   /* /adhaeyo/guide/policy/#refund 같은 주소로 바로 들어오면 그 단락으로
@@ -235,7 +277,7 @@ function DocView({ doc }: { doc: GuideDoc }) {
 
       <article className="min-w-0 max-w-[780px]">
         <nav aria-label="현재 위치" className="text-[14px] font-semibold text-ink-3">
-          <a href={docHref()} data-doc="" className="hover:text-brand-700">
+          <a href={docHref()} data-doc="" className="inline-flex min-h-11 items-center hover:text-brand-700">
             이용 가이드
           </a>
           <span aria-hidden className="mx-2 text-line">/</span>
@@ -334,22 +376,44 @@ function Sidebar({ doc, active }: { doc: GuideDoc; active: string }) {
                     </a>
                     {on && (
                       <ul className="my-1.5 ml-3 grid gap-0.5 border-l border-line pl-3">
-                        {d.sections.map((s) => (
-                          <li key={s.id}>
-                            <a
-                              href={`#${s.id}`}
-                              aria-current={active === s.id ? "location" : undefined}
-                              className={cx(
-                                "-ml-[13px] flex min-h-8 items-center border-l-2 pl-3 text-[14px] leading-[1.45] transition-colors",
-                                active === s.id
-                                  ? "border-brand-600 font-semibold text-ink"
-                                  : "border-transparent text-ink-3 hover:text-ink",
+                        {d.sections.map((s) => {
+                          const inSub = s.subs?.some((t) => t.id === active)
+                          return (
+                            <li key={s.id}>
+                              <a
+                                href={`#${s.id}`}
+                                aria-current={active === s.id ? "location" : undefined}
+                                className={cx(
+                                  "-ml-[13px] flex min-h-8 items-center border-l-2 pl-3 text-[14px] leading-[1.45] transition-colors",
+                                  active === s.id || inSub
+                                    ? "border-brand-600 font-semibold text-ink"
+                                    : "border-transparent text-ink-3 hover:text-ink",
+                                )}
+                              >
+                                {s.title}
+                              </a>
+                              {/* 소제목은 그 단락을 읽는 동안에만 펼칩니다. */}
+                              {s.subs && (active === s.id || inSub) && (
+                                <ul className="mt-0.5 mb-1 grid gap-0.5 pl-3">
+                                  {s.subs.map((t) => (
+                                    <li key={t.id}>
+                                      <a
+                                        href={`#${t.id}`}
+                                        aria-current={active === t.id ? "location" : undefined}
+                                        className={cx(
+                                          "flex min-h-7 items-center text-[13px] leading-[1.45] transition-colors",
+                                          active === t.id ? "font-semibold text-brand-700" : "text-ink-3 hover:text-ink",
+                                        )}
+                                      >
+                                        {t.title}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
                               )}
-                            >
-                              {s.title}
-                            </a>
-                          </li>
-                        ))}
+                            </li>
+                          )
+                        })}
                       </ul>
                     )}
                   </li>
@@ -379,7 +443,7 @@ function MobileToc({ doc }: { doc: GuideDoc }) {
             <a
               href={`#${s.id}`}
               onClick={() => ref.current && (ref.current.open = false)}
-              className="flex min-h-10 items-center gap-3 text-[15px] text-ink-2 hover:text-brand-700"
+              className="flex min-h-11 items-center gap-3 text-[15px] text-ink-2 hover:text-brand-700"
             >
               <span className="num w-5 font-bold text-brand-700">{i + 1}</span>
               {s.title}
@@ -490,7 +554,7 @@ function Contact() {
               광고 소재 만들기가 어렵거나
               <br className="hidden sm:block" /> 궁금한 점이 있으신가요?
             </h2>
-            <p className="mt-3 text-base leading-[1.6] text-white/90 md:text-lg">
+            <p className="mt-3 text-base leading-[1.6] text-white md:text-lg">
               {COMPANY.email} 로 메일을 보내 주시면 광고해요가 도와드릴게요.
             </p>
           </div>
@@ -505,6 +569,28 @@ function Contact() {
               광고해요 로그인
             </a>
           </div>
+        </div>
+      </Container>
+    </section>
+  )
+}
+
+/* 문서 끝 — 긴 본문 뒤에 큰 배너 대신 한 줄짜리 문의 안내를 둡니다. */
+function ContactSlim() {
+  return (
+    <section aria-label="문의하기" className="bg-ground pb-20 md:pb-24">
+      <Container>
+        <div className="flex flex-col gap-4 rounded-3xl bg-brand-50 px-6 py-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
+          <p className="text-[15px] leading-[1.6] text-ink md:text-base">
+            <b className="font-bold">궁금한 점이 남았나요?</b>{" "}
+            <span className="text-ink-2">{COMPANY.email} 로 메일을 보내 주시면 도와드릴게요.</span>
+          </p>
+          <a
+            href={`mailto:${COMPANY.email}`}
+            className="inline-flex h-11 shrink-0 items-center justify-center self-start rounded-full bg-brand-600 px-5 text-[15px] font-bold text-white transition-colors hover:bg-brand-700 sm:self-auto"
+          >
+            메일 보내기
+          </a>
         </div>
       </Container>
     </section>

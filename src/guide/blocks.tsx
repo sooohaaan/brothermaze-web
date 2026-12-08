@@ -481,3 +481,136 @@ export function VideoBilling() {
     </div>
   )
 }
+
+/* 흐름도 — 단계 카드를 화살표로 잇습니다. 넓은 화면은 가로, 좁은 화면은 세로로
+ * 쌓습니다. tone=muted 단계는 조건이 맞을 때만 생기는 갈래(반환·환불 등)예요. */
+export type FlowStep = { title: ReactNode; desc: ReactNode; tone?: "main" | "muted" }
+
+export function Flow({ steps, label }: { steps: FlowStep[]; label: string }) {
+  return (
+    <ol aria-label={label} className="grid gap-2 md:flex md:items-stretch md:gap-0">
+      {steps.map((s, i) => (
+        <li key={i} className="contents">
+          <div
+            className={cx(
+              "flex-1 rounded-2xl px-4 py-4 ring-1 md:py-5",
+              s.tone === "muted" ? "bg-surface ring-line" : "bg-brand-50 ring-brand-100",
+            )}
+          >
+            <p className="flex items-center gap-2 text-[15px] leading-[1.45] font-bold text-ink">
+              <span
+                className={cx(
+                  "num grid size-6 shrink-0 place-items-center rounded-full text-[13px]",
+                  s.tone === "muted" ? "bg-fill text-ink-2" : "bg-brand-600 text-white",
+                )}
+              >
+                {i + 1}
+              </span>
+              {s.title}
+            </p>
+            <p className="mt-1.5 text-[14px] leading-[1.6] text-ink-2">{s.desc}</p>
+          </div>
+          {i < steps.length - 1 && (
+            <span aria-hidden className="grid place-items-center text-ink-3 md:w-7 md:shrink-0">
+              <svg viewBox="0 0 20 20" className="size-5 rotate-90 md:rotate-0" fill="none">
+                <path d="M4 10h11M11 5.5L15.5 10 11 14.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/* 계산 예시 카드 — 영수증처럼 더하고 빼서 마지막 줄에 결과를 보여 줍니다. */
+export function CalcCard({
+  title,
+  rows,
+  total,
+  note,
+}: {
+  title: ReactNode
+  rows: [ReactNode, string][]
+  total: [ReactNode, string]
+  note?: ReactNode
+}) {
+  return (
+    <div className="rounded-2xl bg-fill-2 p-5 ring-1 ring-line md:p-6">
+      <p className="text-[15px] font-bold text-ink md:text-base">{title}</p>
+      <dl className="mt-4 grid gap-2.5">
+        {rows.map(([k, v], i) => (
+          <div key={i} className="flex items-baseline justify-between gap-4 text-[15px] leading-[1.5]">
+            <dt className="text-ink-2">{k}</dt>
+            <dd className={cx("num shrink-0 font-semibold", v.startsWith("−") ? "text-[#b45309]" : "text-ink")}>
+              {v}
+            </dd>
+          </div>
+        ))}
+        <div className="mt-1.5 flex items-baseline justify-between gap-4 border-t border-dashed border-ink-3/40 pt-3.5">
+          <dt className="text-[15px] font-bold text-ink">{total[0]}</dt>
+          <dd className="num shrink-0 text-[22px] font-extrabold text-brand-700">{total[1]}</dd>
+        </div>
+      </dl>
+      {note && <p className="mt-3 text-[14px] leading-[1.6] text-ink-3">{note}</p>}
+    </div>
+  )
+}
+
+/* 소재 비율 도식 — 실제 가로:세로 비율대로 틀을 그려 크기 차이를 한눈에 보여 줍니다. */
+export function RatioFrames({
+  items,
+  label,
+}: {
+  items: { name: string; ratio: [number, number]; size: string; tone?: "main" | "muted" }[]
+  label: string
+}) {
+  return (
+    <ul aria-label={label} className="grid grid-cols-2 items-end gap-4 rounded-2xl bg-fill-2 p-5 ring-1 ring-line sm:flex sm:flex-wrap sm:gap-6 md:p-6">
+      {items.map((it) => {
+        const [w, h] = it.ratio
+        /* 가장 긴 변을 기준 상자(가로 152px, 세로 120px)에 맞춥니다. */
+        const scale = Math.min(152 / w, 120 / h)
+        return (
+          <li key={it.name} className="flex min-w-0 flex-col">
+            <div
+              aria-hidden
+              className={cx(
+                "grid place-items-center rounded-lg border-2 border-dashed text-[13px] font-bold",
+                it.tone === "muted" ? "border-ink-3/50 bg-surface text-ink-2" : "border-brand-600/60 bg-brand-50 text-brand-700",
+              )}
+              /* 좁은 칸에서는 폭만 줄고 비율(aspect-ratio)은 그대로 둡니다. */
+              style={{ width: Math.round(w * scale), maxWidth: "100%", aspectRatio: `${w} / ${h}` }}
+            >
+              <span className="num">{w} : {h}</span>
+            </div>
+            <p className="mt-2.5 text-[14px] leading-[1.4] font-bold text-ink">{it.name}</p>
+            <p className="num text-[13px] leading-[1.5] text-ink-3">{it.size}</p>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/* 카테고리 목차 카드 — 긴 규정 목록 앞에 두어 바로 해당 항목으로 갑니다. */
+export function IndexCards({ items }: { items: { id: string; title: string; count: number }[] }) {
+  return (
+    <ol className="grid gap-2 sm:grid-cols-2">
+      {items.map((it, i) => (
+        <li key={it.id}>
+          <a
+            href={`#${it.id}`}
+            className="group flex min-h-13 items-center gap-3 rounded-xl bg-surface px-4 py-3 ring-1 ring-line transition-colors hover:bg-fill-2"
+          >
+            <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700">
+              {i + 1}
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-[1.45] font-semibold text-ink">{it.title}</span>
+            <span className="num shrink-0 text-[13px] font-semibold text-ink-3">{it.count}개</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
+}
