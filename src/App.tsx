@@ -165,7 +165,8 @@ function Logo({ site, onDark }: { site: Site; onDark?: boolean }) {
         <span className="text-[19px] font-extrabold tracking-[-0.03em] text-ink">
           광고해요
         </span>
-        <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand-700">
+        {/* 360px 미만에서는 헤더가 넘쳐서 배지를 숨깁니다(로고 링크 이름에 "이용 가이드"가 들어 있어요). */}
+        <span className="hidden shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-bold whitespace-nowrap text-brand-700 min-[360px]:inline">
           이용 가이드
         </span>
       </span>
@@ -346,7 +347,7 @@ function Header({
               <button
                 type="button"
                 onClick={() => go("adhaeyo")}
-                className="inline-flex min-h-11 items-center text-[15px] font-semibold text-ink-2 transition-colors hover:text-brand-700"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-[15px] font-semibold text-ink-2 transition-colors hover:text-brand-700"
               >
                 <span className="sm:hidden">홈</span>
                 <span className="hidden sm:inline">광고해요 홈</span>

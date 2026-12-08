@@ -29,7 +29,7 @@
   --color-ink-strong: #1c1f25; /* H1 전용 */
   --color-ink: #333840;        /* H2·H3·강조 텍스트 */
   --color-ink-2: #4e535c;
-  --color-ink-3: #727780;
+  --color-ink-3: #686d76; /* 흰·fill 배경 모두 4.5:1 이상 */
   --color-line: #e3e8ef;
 
   --radius-card: 52px;
