@@ -96,7 +96,7 @@ function Hub({ missing }: { missing?: boolean }) {
                     {g.title}
                   </h2>
                 </div>
-                <ul className={cx("mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-5", count % 3 === 0 && "xl:grid-cols-3")}>
+                <ul className={cx("mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-5", count % 3 === 0 && "lg:grid-cols-3")}>
                   {docs.map((d) => (
                     <li key={d.slug}>
                       <DocCard doc={d} />
@@ -228,7 +228,8 @@ function useActiveSection(ids: string[]) {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el)
     const onScroll = () => {
-      const line = 120
+      /* 모바일은 헤더 아래 현재 단락 막대만큼 기준선을 내립니다. */
+      const line = window.innerWidth < 1024 ? 140 : 120
       let cur = ids[0]
       for (const el of els) {
         if (el.getBoundingClientRect().top - line <= 0) cur = el.id
@@ -257,8 +258,12 @@ function DocView({ doc }: { doc: GuideDoc }) {
     /* 부드러운 스크롤(html 의 scroll-behavior)은 첫 화면 렌더와 겹치면
      * 중간에 멈춰서, 즉시 이동하고 글꼴이 늦게 들어와 밀린 경우를 위해
      * 한 번 더 맞춥니다. */
-    const jump = () =>
+    const jump = () => {
       document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" })
+      /* 바로 이동하면 scroll 이벤트가 목차 표시보다 먼저 지나가 버리는 경우가 있어,
+       * 현재 단락 표시(목차·모바일 막대)가 따라오도록 한 번 더 알립니다. */
+      window.dispatchEvent(new Event("scroll"))
+    }
     const raf = requestAnimationFrame(jump)
     const t = window.setTimeout(jump, 400)
     return () => {
@@ -302,6 +307,7 @@ function DocView({ doc }: { doc: GuideDoc }) {
 
         {/* 모바일 — 문서 목차를 접어서 보여줍니다. */}
         <MobileToc doc={doc} />
+        <MobileSectionBar doc={doc} active={active} />
         <MobileDocs doc={doc} />
 
         <div className="mt-12 grid gap-16 md:mt-16 md:gap-20">
@@ -455,6 +461,77 @@ function MobileToc({ doc }: { doc: GuideDoc }) {
   )
 }
 
+/* 모바일 — 본문을 읽는 동안 헤더 아래에 붙어 지금 단락을 알려 주고,
+ * 누르면 목차를 펼칩니다. 첫 단락에 닿기 전(위쪽 목차가 보일 때)은 숨깁니다. */
+function MobileSectionBar({ doc, active }: { doc: GuideDoc; active: string }) {
+  const [shown, setShown] = useState(false)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const first = document.getElementById(doc.sections[0].id)
+    const f = () => setShown(!!first && first.getBoundingClientRect().top < 120)
+    f()
+    window.addEventListener("scroll", f, { passive: true })
+    return () => window.removeEventListener("scroll", f)
+  }, [doc.slug])
+  useEffect(() => {
+    if (!shown) setOpen(false)
+  }, [shown])
+  /* 소제목 위치여도 막대에는 큰 단락 이름을 보여 줍니다. */
+  const idx = Math.max(
+    0,
+    doc.sections.findIndex((s) => s.id === active || s.subs?.some((t) => t.id === active)),
+  )
+  return (
+    <div
+      data-section-bar
+      aria-hidden={!shown}
+      className={cx(
+        "fixed inset-x-0 top-16 z-30 border-b border-line bg-ground transition-[opacity,transform] duration-200 lg:hidden",
+        shown ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0",
+        open && "shadow-float",
+      )}
+    >
+      <Container>
+        <button
+          type="button"
+          tabIndex={shown ? 0 : -1}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="flex min-h-11 w-full items-center gap-3 text-left text-[15px] font-bold text-ink"
+        >
+          <span className="num shrink-0 text-[13px] font-bold text-brand-700">
+            {idx + 1}/{doc.sections.length}
+          </span>
+          <span className="min-w-0 flex-1 truncate">{doc.sections[idx].title}</span>
+          <svg aria-hidden viewBox="0 0 20 20" className={cx("size-5 shrink-0 text-ink-3 transition-transform", open && "rotate-180")} fill="none">
+            <path d="M5 7.5l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {open && (
+          <ol className="grid max-h-[60vh] gap-0.5 overflow-y-auto overscroll-contain border-t border-line pt-1 pb-3">
+            {doc.sections.map((s, i) => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  onClick={() => setOpen(false)}
+                  aria-current={i === idx ? "location" : undefined}
+                  className={cx(
+                    "flex min-h-11 items-center gap-3 text-[15px]",
+                    i === idx ? "font-bold text-brand-700" : "text-ink-2",
+                  )}
+                >
+                  <span className="num w-5 font-bold text-brand-700">{i + 1}</span>
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Container>
+    </div>
+  )
+}
+
 /* 모바일 — 다른 가이드 문서로 가는 목록 (데스크톱은 왼쪽 목록) */
 function MobileDocs({ doc }: { doc: GuideDoc }) {
   return (
@@ -500,8 +577,15 @@ function MobileDocs({ doc }: { doc: GuideDoc }) {
 function ToTop() {
   const [on, setOn] = useState(false)
   useEffect(() => {
-    const f = () => setOn(window.scrollY > 900)
-    f()
+    /* 내려 읽는 동안에는 본문을 가리지 않게 숨기고, 위로 올릴 때와 문서 끝에서만 보입니다. */
+    let last = window.scrollY
+    const f = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 8) return
+      const end = window.innerHeight + y >= document.documentElement.scrollHeight - 200
+      setOn(y > 900 && (y < last || end))
+      last = y
+    }
     window.addEventListener("scroll", f, { passive: true })
     return () => window.removeEventListener("scroll", f)
   }, [])
@@ -587,7 +671,7 @@ function ContactSlim() {
           </p>
           <a
             href={`mailto:${COMPANY.email}`}
-            className="inline-flex h-11 shrink-0 items-center justify-center self-start rounded-full bg-brand-600 px-5 text-[15px] font-bold text-white transition-colors hover:bg-brand-700 sm:self-auto"
+            className="inline-flex h-11 shrink-0 items-center justify-center self-start rounded-full bg-brand-700 px-5 text-[15px] font-bold text-white transition-colors hover:bg-brand-800 sm:self-auto"
           >
             메일 보내기
           </a>
