@@ -4,6 +4,7 @@ import { Button, Container, SplitWords, cx } from "../shared/ui"
 import { GUIDE_HOME, type GuideSlug } from "../sites"
 import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
 import { docHref } from "../guide/blocks"
+import { DocIcon } from "../guide/icons"
 import logoBomyeon from "../assets/logo-bomyeon.png"
 
 /*
@@ -139,6 +140,7 @@ function DocCard({ doc }: { doc: GuideDoc }) {
       className="group flex h-full flex-col justify-between gap-8 rounded-[32px] bg-surface p-7 shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-float md:p-8"
     >
       <div>
+        <DocIcon slug={doc.slug} className="mb-4" />
         <p className="text-[13px] font-semibold text-brand-700">
           {GROUPS.find((g) => g.id === doc.group)!.title}
         </p>
@@ -239,9 +241,12 @@ function DocView({ doc }: { doc: GuideDoc }) {
           <span aria-hidden className="mx-2 text-line">/</span>
           <span>{group.title}</span>
         </nav>
-        <h1 className="mt-4 text-[30px] leading-[1.3] font-bold tracking-[-0.01em] text-ink-strong md:text-[44px]">
-          {doc.title}
-        </h1>
+        <div className="mt-4 flex items-center gap-3 md:gap-4">
+          <DocIcon slug={doc.slug} size="sm" />
+          <h1 className="text-[30px] leading-[1.3] font-bold tracking-[-0.01em] text-ink-strong md:text-[44px]">
+            {doc.title}
+          </h1>
+        </div>
         <p className="mt-4 text-base leading-[1.6] text-ink-2 md:text-lg">{doc.description}</p>
         <p className="mt-3 flex flex-wrap gap-x-4 text-[14px] font-semibold text-ink-3">
           {doc.effective && <span>시행일 {doc.effective}</span>}
