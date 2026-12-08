@@ -17,6 +17,8 @@ import {
   Shot,
   Step,
   Steps,
+  Differences,
+  VideoBilling,
 } from "./blocks"
 
 import signup0 from "../assets/guide/signup-0.webp"
@@ -330,6 +332,7 @@ const about: GuideDoc = {
             누구나 쉽게 광고할 수 있는 <B>영상 광고</B>, <B>배너 광고</B>,{" "}
             <B>구매 광고</B>가 있어요.
           </P>
+          <Differences />
         </>
       ),
     },
@@ -352,6 +355,7 @@ const about: GuideDoc = {
               "처음부터 끝까지 광고를 다 봤을 때만 과금돼요. 영상을 끝까지 보지 않으면 광고비도 없고, 광고 소재 노출은 무료로 계속돼요.",
             ]}
           />
+          <VideoBilling />
           <Shot
             src={about0}
             width={1855}
