@@ -250,7 +250,9 @@ export function GoDoc({
 
 /* 표 — 넓은 화면에서는 표, 좁은 화면(md 미만)에서는 행마다 카드로 쌓아
  * 옆으로 밀지 않고 읽게 합니다. 표가 넓어 가로 스크롤이 생기면 키보드로도
- * 밀 수 있도록 영역에 초점을 줍니다. */
+ * 밀 수 있도록 영역에 초점을 줍니다.
+ * 첫 칸이 "⋮" 인 행은 중간을 줄였다는 표시라 카드로 만들지 않고 점만 두며,
+ * 값이 빈 칸("")은 카드에서 이름표만 남지 않게 뺍니다. */
 export function DataTable({
   head,
   rows,
@@ -314,29 +316,39 @@ export function DataTable({
 
       {/* 좁은 화면 — 첫 칸을 제목으로, 나머지는 머리글과 값 */}
       <ul aria-label={caption} className="grid gap-3 md:hidden">
-        {rows.map((r, i) => (
-          <li
-            key={i}
-            className={cx(
-              "rounded-2xl px-4 py-4 ring-1 ring-line",
-              last(i) ? "bg-brand-50/60" : "bg-surface",
-            )}
-          >
-            <p className="num text-[15px] leading-[1.5] font-bold text-ink">
-              {r[0]}
-            </p>
-            {r.length > 1 && (
-              <dl className="mt-2 grid gap-1.5">
-                {r.slice(1).map((c, j) => (
-                  <div key={j} className="grid grid-cols-[minmax(72px,auto)_1fr] gap-3 text-[15px] leading-[1.6]">
-                    <dt className="text-ink-3">{head[j + 1]}</dt>
-                    <dd className={cx("num", last(i) ? "font-bold text-ink" : "text-ink-2")}>{c}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </li>
-        ))}
+        {rows.map((r, i) =>
+          r[0] === "⋮" ? (
+            <li key={i} className="text-center leading-none font-bold text-ink-3">
+              <span aria-hidden>⋮</span>
+              <span className="sr-only">중간 구간 생략</span>
+            </li>
+          ) : (
+            <li
+              key={i}
+              className={cx(
+                "rounded-2xl px-4 py-4 ring-1 ring-line",
+                last(i) ? "bg-brand-50/60" : "bg-surface",
+              )}
+            >
+              <p className="num text-[15px] leading-[1.5] font-bold text-ink">
+                {r[0]}
+              </p>
+              {r.length > 1 && (
+                <dl className="mt-2 grid gap-1.5">
+                  {r.slice(1).map(
+                    (c, j) =>
+                      c !== "" && (
+                        <div key={j} className="grid grid-cols-[minmax(72px,auto)_1fr] gap-3 text-[15px] leading-[1.6]">
+                          <dt className="text-ink-3">{head[j + 1]}</dt>
+                          <dd className={cx("num", last(i) ? "font-bold text-ink" : "text-ink-2")}>{c}</dd>
+                        </div>
+                      ),
+                  )}
+                </dl>
+              )}
+            </li>
+          ),
+        )}
       </ul>
     </>
   )
@@ -483,7 +495,7 @@ export function VideoBilling() {
 }
 
 /* 흐름도 — 단계 카드를 화살표로 잇습니다. 넓은 화면은 가로, 좁은 화면은 세로로
- * 쌓습니다. tone=muted 단계는 조건이 맞을 때만 생기는 갈래(반환·환불 등)예요. */
+ * 쌓습니다. tone=muted 단계는 조건이 맞을 때만 생기는 갈래(환급·환불 등)예요. */
 export type FlowStep = { title: ReactNode; desc: ReactNode; tone?: "main" | "muted" }
 
 export function Flow({ steps, label }: { steps: FlowStep[]; label: string }) {

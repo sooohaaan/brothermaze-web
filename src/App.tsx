@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { COMPANY, LINKS } from "./content"
-import { Button, Container, cx } from "./shared/ui"
+import { Button, Container, cx, isPlainClick } from "./shared/ui"
 import logoBomyeon from "./assets/logo-bomyeon.png"
 import qrOneLink from "./assets/qr-onelink.svg"
 import {
@@ -91,14 +91,15 @@ function useReveal(site: string) {
 const GUIDE_SLUGS = GUIDE_DOCS.map((d) => d.slug)
 
 function readRoute(): Route {
-  const path = window.location.pathname
-  const g = path.match(/\/adhaeyo\/guide(?:\/([a-z-]+))?\/?$/)
+  const path = window.location.pathname.replace(/index\.html$/, "")
+  const g = path.match(/\/adhaeyo\/guide(?:\/(.*?))?\/?$/)
   if (g) {
     const doc = GUIDE_SLUGS.find((s) => s === g[1])
     /* 없는 문서 주소는 목차를 보여 주되, 찾는 문서가 없다고 알려 줍니다. */
     return { site: "guide", doc, missing: !!g[1] && !doc }
   }
-  if (/\/adhaeyo\/?$/.test(path)) return { site: "adhaeyo" }
+  /* 광고해요 아래의 없는 주소(404.html 로 열림)도 광고해요 홈을 보여 줍니다. */
+  if (/\/adhaeyo(\/|$)/.test(path)) return { site: "adhaeyo" }
   /* 이전에 공유된 ?site=adhaeyo 링크도 계속 열리도록 */
   const q = new URLSearchParams(window.location.search).get("site")
   return { site: q === "adhaeyo" ? "adhaeyo" : "bomyeon" }
@@ -158,7 +159,8 @@ function useScrolled(threshold: number) {
 }
 
 /* ── 사이트 헤더 ────────────────────────────────────── */
-function Logo({ site, onDark }: { site: Site; onDark?: boolean }) {
+/* compact — 헤더처럼 자리가 좁은 곳. 410px 미만에서는 "by 보면소득"까지 넣으면 넘쳐서 뺍니다. */
+function Logo({ site, onDark, compact }: { site: Site; onDark?: boolean; compact?: boolean }) {
   if (site === "guide") {
     return (
       <span className="flex items-center gap-2">
@@ -185,7 +187,8 @@ function Logo({ site, onDark }: { site: Site; onDark?: boolean }) {
         </span>
         <span
           className={cx(
-            "text-[12px] font-semibold",
+            "text-[12px] font-semibold whitespace-nowrap",
+            compact && "hidden min-[410px]:inline",
             onDark ? "text-white/90" : "text-ink-3",
           )}
         >
@@ -294,10 +297,11 @@ function Header({
         scrolled && "shadow-[0_1px_0_var(--color-line)]",
       )}
     >
-      <Container className="flex h-16 items-center justify-between gap-6">
+      <Container className="flex h-16 items-center justify-between gap-4 sm:gap-6">
         <a
           href={site === "guide" ? BASE + guidePath() : "#top"}
           onClick={(e) => {
+            if (!isPlainClick(e)) return
             if (site === "guide") {
               e.preventDefault()
               openGuide()
@@ -314,7 +318,7 @@ function Header({
           } 처음으로`}
           className="inline-flex min-h-11 items-center"
         >
-          <Logo site={site} />
+          <Logo site={site} compact />
         </a>
         <nav
           aria-label="페이지 안 이동"
@@ -328,6 +332,7 @@ function Header({
               onClick={
                 href === GUIDE_URL
                   ? (e) => {
+                      if (!isPlainClick(e)) return
                       e.preventDefault()
                       openGuide()
                     }
@@ -347,7 +352,9 @@ function Header({
               <button
                 type="button"
                 onClick={() => go("adhaeyo")}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center text-[15px] font-semibold text-ink-2 transition-colors hover:text-brand-700"
+                /* "홈"은 글자가 짧아 누르는 자리(44px)만 양옆 간격으로 넓힙니다.
+                 * 폭 자체를 넓히면 360px 휴대폰에서 헤더가 넘칩니다. */
+                className="-mx-4 inline-flex min-h-11 items-center justify-center px-4 text-[15px] font-semibold text-ink-2 transition-colors hover:text-brand-700 sm:mx-0 sm:px-0"
               >
                 <span className="sm:hidden">홈</span>
                 <span className="hidden sm:inline">광고해요 홈</span>
@@ -375,6 +382,7 @@ function Header({
               <a
                 href={GUIDE_URL}
                 onClick={(e) => {
+                  if (!isPlainClick(e)) return
                   e.preventDefault()
                   openGuide()
                 }}
@@ -390,7 +398,9 @@ function Header({
                 로그인
               </a>
               <Button href="#signup" size="sm">
-                무료로 시작하기
+                {/* 360px 미만에서는 자리가 모자라 짧게 씁니다. */}
+                <span className="min-[360px]:hidden">시작하기</span>
+                <span className="hidden min-[360px]:inline">무료로 시작하기</span>
               </Button>
             </>
           ) : (
@@ -466,6 +476,7 @@ function Footer({
     <a
       href={BASE + guidePath(slug)}
       onClick={(e) => {
+        if (!isPlainClick(e)) return
         e.preventDefault()
         openGuide(slug)
       }}
