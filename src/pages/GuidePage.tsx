@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react"
 import { COMPANY, LINKS } from "../content"
-import { Button, Container, SplitWords, cx } from "../shared/ui"
+import { Button, Container, SplitWords, cx, isPlainClick } from "../shared/ui"
 import { GUIDE_HOME, type GuideSlug } from "../sites"
 import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
 import { docHref } from "../guide/blocks"
@@ -22,11 +22,10 @@ type Props = {
 }
 
 export default function GuidePage({ slug, missing, open }: Props) {
-  /* 본문 안의 가이드 링크(data-doc)는 새로고침 없이 화면만 바꿉니다.
-   * 새 탭으로 열기(⌘/Ctrl·가운데 클릭)는 브라우저에 맡깁니다. */
+  /* 본문 안의 가이드 링크(data-doc)는 새로고침 없이 화면만 바꿉니다. */
   const onClick = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-doc]")
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    if (!a || !isPlainClick(e)) return
     e.preventDefault()
     const to = (a.dataset.doc || undefined) as GuideSlug | undefined
     const at = a.dataset.at
@@ -83,8 +82,9 @@ function Hub({ missing }: { missing?: boolean }) {
         <Container className="reveal-children grid gap-14 md:gap-20">
           {GROUPS.map((g, gi) => {
             const docs = DOCS.filter((d) => d.group === g.id)
-            /* 보면소득 카드까지 센 개수가 3의 배수일 때만 3열 — 그 밖에는 2열로 두어
-             * 마지막 줄에 카드 하나만 남지 않게 합니다. */
+            /* 보면소득 카드까지 센 개수가 3의 배수일 때만 lg 부터 3열 — 그 밖에는 2열로 두어
+             * 마지막 줄에 카드 하나만 남지 않게 합니다. 2열인 md 구간에서는 보면소득 카드가
+             * 두 칸을 차지해 줄을 채웁니다. */
             const count = docs.length + (g.id === "start" ? 1 : 0)
             return (
               <div key={g.id}>
@@ -103,7 +103,7 @@ function Hub({ missing }: { missing?: boolean }) {
                     </li>
                   ))}
                   {g.id === "start" && (
-                    <li>
+                    <li className="md:max-lg:col-span-2">
                       <a
                         href={import.meta.env.BASE_URL}
                         className="group relative flex h-full flex-col justify-between gap-8 rounded-[32px] bg-fill-2 p-6 ring-1 ring-line transition-colors hover:bg-fill md:p-8"
@@ -246,6 +246,15 @@ function useActiveSection(ids: string[]) {
   return active
 }
 
+/* 주소의 # 뒤에 붙은 단락 id. 풀 수 없는 글자(예: #%)면 단락이 없는 것으로 봅니다. */
+function hashId() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1))
+  } catch {
+    return ""
+  }
+}
+
 function DocView({ doc }: { doc: GuideDoc }) {
   const ids = doc.sections.flatMap((s) => [s.id, ...(s.subs ?? []).map((t) => t.id)])
   const active = useActiveSection(ids)
@@ -253,7 +262,7 @@ function DocView({ doc }: { doc: GuideDoc }) {
   /* /adhaeyo/guide/policy/#refund 같은 주소로 바로 들어오면 그 단락으로
    * 이동합니다. 본문이 스크립트로 그려지므로 브라우저 기본 이동은 놓칩니다. */
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
+    const id = hashId()
     if (!id) return
     /* 부드러운 스크롤(html 의 scroll-behavior)은 첫 화면 렌더와 겹치면
      * 중간에 멈춰서, 즉시 이동하고 글꼴이 늦게 들어와 밀린 경우를 위해
@@ -305,10 +314,13 @@ function DocView({ doc }: { doc: GuideDoc }) {
           </span>
         </p>
 
-        {/* 모바일 — 문서 목차를 접어서 보여줍니다. */}
-        <MobileToc doc={doc} />
-        <MobileSectionBar doc={doc} active={active} />
-        <MobileDocs doc={doc} />
+        {/* 모바일 — 문서 목차를 접어서 보여줍니다. 문서마다 새로 그려서(key), 다른 문서로
+            옮기면 펼쳐 둔 목록이 접힌 상태로 돌아갑니다. */}
+        <Fragment key={doc.slug}>
+          <MobileToc doc={doc} />
+          <MobileSectionBar doc={doc} active={active} />
+          <MobileDocs doc={doc} />
+        </Fragment>
 
         <div className="mt-12 grid gap-16 md:mt-16 md:gap-20">
           {doc.sections.map((s) => (
@@ -466,6 +478,7 @@ function MobileToc({ doc }: { doc: GuideDoc }) {
 function MobileSectionBar({ doc, active }: { doc: GuideDoc; active: string }) {
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const first = document.getElementById(doc.sections[0].id)
     const f = () => setShown(!!first && first.getBoundingClientRect().top < 120)
@@ -476,6 +489,25 @@ function MobileSectionBar({ doc, active }: { doc: GuideDoc; active: string }) {
   useEffect(() => {
     if (!shown) setOpen(false)
   }, [shown])
+  /* 펼친 목록은 바깥을 누르거나 Esc 로도 닫습니다. 휴대폰에서는 글자만 있는 곳을 눌러도
+   * 알 수 있게 mousedown 대신 pointerdown 을 씁니다. */
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      setOpen(false)
+      box.current?.querySelector("button")?.focus()
+    }
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onDown)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onDown)
+    }
+  }, [open])
   /* 소제목 위치여도 막대에는 큰 단락 이름을 보여 줍니다. */
   const idx = Math.max(
     0,
@@ -483,6 +515,7 @@ function MobileSectionBar({ doc, active }: { doc: GuideDoc; active: string }) {
   )
   return (
     <div
+      ref={box}
       data-section-bar
       aria-hidden={!shown}
       className={cx(
@@ -534,8 +567,9 @@ function MobileSectionBar({ doc, active }: { doc: GuideDoc; active: string }) {
 
 /* 모바일 — 다른 가이드 문서로 가는 목록 (데스크톱은 왼쪽 목록) */
 function MobileDocs({ doc }: { doc: GuideDoc }) {
+  const ref = useRef<HTMLDetailsElement>(null)
   return (
-    <details className="group mt-3 rounded-2xl bg-fill-2 ring-1 ring-line lg:hidden">
+    <details ref={ref} className="group mt-3 rounded-2xl bg-fill-2 ring-1 ring-line lg:hidden">
       <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between px-5 text-[15px] font-bold text-ink [&::-webkit-details-marker]:hidden">
         다른 가이드 보기
         <svg aria-hidden viewBox="0 0 20 20" className="size-5 text-ink-3 transition-transform group-open:rotate-180" fill="none">
@@ -553,6 +587,8 @@ function MobileDocs({ doc }: { doc: GuideDoc }) {
                     href={docHref(d.slug)}
                     data-doc={d.slug}
                     aria-current={d.slug === doc.slug ? "page" : undefined}
+                    /* 지금 보는 문서를 다시 골라도 접습니다. */
+                    onClick={() => ref.current && (ref.current.open = false)}
                     className={cx(
                       "flex min-h-11 items-center text-[15px]",
                       d.slug === doc.slug ? "font-bold text-brand-700" : "text-ink-2 hover:text-brand-700",
@@ -632,14 +668,15 @@ function Contact() {
   return (
     <section aria-label="문의하기" className="bg-ground pb-20 md:pb-30">
       <Container>
-        <div className="grid items-center gap-8 rounded-card bg-brand-700 px-7 py-10 text-white md:grid-cols-[1fr_auto] md:px-14 md:py-14">
+        {/* 버튼 두 개를 옆에 두면 lg 미만에서는 제목이 네댓 줄로 접혀서 아래로 내립니다. */}
+        <div className="grid items-center gap-8 rounded-card bg-brand-700 px-7 py-10 text-white md:px-14 md:py-14 lg:grid-cols-[1fr_auto]">
           <div>
             <h2 className="text-[24px] leading-[1.4] font-bold md:text-[32px]">
               광고 소재 만들기가 어렵거나
               <br className="hidden sm:block" /> 궁금한 점이 있으신가요?
             </h2>
             <p className="mt-3 text-base leading-[1.6] text-white md:text-lg">
-              {COMPANY.email} 로 메일을 보내 주시면 광고해요가 도와드릴게요.
+              {COMPANY.email}으로 메일을 보내 주시면 광고해요가 도와드릴게요.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -667,7 +704,7 @@ function ContactSlim() {
         <div className="flex flex-col gap-4 rounded-3xl bg-brand-50 px-6 py-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <p className="text-[15px] leading-[1.6] text-ink md:text-base">
             <b className="font-bold">궁금한 점이 남았나요?</b>{" "}
-            <span className="text-ink-2">{COMPANY.email} 로 메일을 보내 주시면 도와드릴게요.</span>
+            <span className="text-ink-2">{COMPANY.email}으로 메일을 보내 주시면 도와드릴게요.</span>
           </p>
           <a
             href={`mailto:${COMPANY.email}`}

@@ -159,6 +159,21 @@ function multiSiteHtml(): Plugin {
         fs.writeFileSync(path.join(dir, 'index.html'), page)
       }
 
+      /* 없는 주소 — GitHub Pages 는 404.html 을 대신 보여 줍니다. 같은 앱을 넣어 두면
+       * 주소에 맞춰 가이드 목차(안내 문구 포함)나 홈이 열립니다. */
+      const notFound = {
+        title: '페이지를 찾을 수 없어요',
+        description: '주소가 바뀌었거나 없는 페이지예요.',
+        ogImage: SITES[0].ogImage,
+      }
+      fs.writeFileSync(
+        path.join(outDir, '404.html'),
+        rewrite(html, notFound, origin, urlBase).replace(
+          '</head>',
+          '<meta name="robots" content="noindex"></head>',
+        ),
+      )
+
       /* 사이트맵과 robots.txt — 주소는 og:image 와 같은 배포 주소를 기준으로 */
       if (origin) {
         const urls = ['', ...[...SITES, ...guidePages].map((m) => m.path).filter(Boolean)]

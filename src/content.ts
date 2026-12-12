@@ -13,8 +13,9 @@ export const LINKS = {
   appStore: "https://apps.apple.com/kr/app/id6477753490", // [확정]
   playStore: "https://play.google.com/store/apps/details?id=com.brothermaze.bomyeon", // [확정]
   console: "https://www.bomyeon.com", // [확정] 광고해요 가입·로그인
-  terms: "https://brothermaze.notion.site/40dfffd855fa45e799c3a1c0ebd0536c", // [확정] 현행 링크
-  privacy: "https://brothermaze.notion.site/a076b4859fdf4d17b9e7c292196b5027", // [확정] 현행 링크
+  /* 현행 사이트 푸터는 이 두 주소가 서로 바뀌어 있습니다. 문서 제목을 보고 맞췄습니다. */
+  terms: "https://brothermaze.notion.site/a076b4859fdf4d17b9e7c292196b5027", // [확정] 보면소득 이용약관
+  privacy: "https://brothermaze.notion.site/40dfffd855fa45e799c3a1c0ebd0536c", // [확정] 보면소득 개인정보 처리방침
 }
 
 export type AdLength = 15 | 30 | 60

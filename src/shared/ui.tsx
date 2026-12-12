@@ -1,8 +1,13 @@
-import { Fragment, cloneElement, isValidElement, type ReactNode } from "react"
+import { Fragment, cloneElement, isValidElement, type MouseEvent, type ReactNode } from "react"
 import { LINKS } from "../content"
 
 const cx = (...c: (string | false | null | undefined)[]) =>
   c.filter(Boolean).join(" ")
+
+/* 링크를 그냥 눌렀는지 — ⌘·Ctrl·Shift·⌥ 를 함께 누르면 새 탭·새 창·내려받기라서,
+ * 화면만 바꾸는 이동으로 가로채지 않고 브라우저에 맡깁니다. */
+export const isPlainClick = (e: MouseEvent) =>
+  e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 
 /* ── W 코인 ─────────────────────────────────────────── */
 export function Coin({
