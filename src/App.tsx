@@ -471,6 +471,8 @@ function Footer({
   go: (s: Site) => void
   openGuide: (d?: GuideSlug, at?: string) => void
 }) {
+  /* 이용 가이드는 광고해요에 속합니다. 로고와 약관을 이 값으로 고릅니다. */
+  const brand = site === "bomyeon" ? "bomyeon" : "adhaeyo"
   /* 광고해요 쪽에서는 이용 가이드와 서비스 운영 정책(약관의 일부)을 함께 둡니다. */
   const guideLink = (slug: GuideSlug | undefined, label: string) => (
     <a
@@ -489,7 +491,7 @@ function Footer({
     <footer className="border-t border-line bg-surface pt-12 pb-28 md:pb-12">
       <Container className="grid gap-8 md:grid-cols-[1fr_auto]">
         <div>
-          <Logo site={site === "bomyeon" ? "bomyeon" : "adhaeyo"} />
+          <Logo site={brand} />
           <dl className="mt-5 grid gap-1 text-[13px] leading-[1.7] text-ink-3">
             <div className="flex flex-wrap gap-x-4">
               <span>{COMPANY.name}</span>
@@ -523,7 +525,7 @@ function Footer({
           {site !== "bomyeon" && guideLink(undefined, "이용 가이드")}
           {site !== "bomyeon" && guideLink("policy", "서비스 운영 정책")}
           <a
-            href={LINKS.terms}
+            href={LINKS.terms[brand]}
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center hover:text-ink"
@@ -531,7 +533,7 @@ function Footer({
             이용약관
           </a>
           <a
-            href={LINKS.privacy}
+            href={LINKS.privacy[brand]}
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center hover:text-ink"

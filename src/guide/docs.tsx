@@ -802,7 +802,7 @@ const RULES: { title: string; items: string[]; note?: ReactNode }[] = [
 /* ── 광고 소재 심사 가이드 ─────────────────────────────── */
 const review: GuideDoc = {
   ...meta("review"),
-  updated: "2026-11-28",
+  updated: "2026-12-12",
   group: "operate",
   lead: "심사 기준과 광고 금지 사항, 심사 프로세스를 확인해요.",
   sections: [
@@ -960,7 +960,7 @@ const review: GuideDoc = {
               화면 위에 보여요. 사유를 보완해 소재를 수정하고 다시 신청해 주세요. 심사 가이드를 지키지 않으면 광고 집행이 늦어질
               수 있습니다.
             </P>
-            <Callout>광고 집행일 1영업일 전까지 심사 승인이 완료되어야 광고를 집행할 수 있습니다.</Callout>
+            <Callout>광고 집행일에 맞춰 노출하려면 1영업일 전까지 심사 승인이 완료되어야 합니다.</Callout>
           </Step>
           <Step no={4} title="심사 승인">
             <Bullets
