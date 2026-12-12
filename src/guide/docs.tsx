@@ -31,7 +31,6 @@ import signup2 from "../assets/guide/signup-2.webp"
 import signup3 from "../assets/guide/signup-3.webp"
 import signup4 from "../assets/guide/signup-4.webp"
 import signup5 from "../assets/guide/signup-5.webp"
-import signup6 from "../assets/guide/signup-6.webp"
 import signup7 from "../assets/guide/signup-7.webp"
 import signup8 from "../assets/guide/signup-8.webp"
 import signup9 from "../assets/guide/signup-9.webp"
@@ -81,7 +80,7 @@ const meta = (slug: GuideSlug) => GUIDE_DOCS.find((d) => d.slug === slug)!
 /* ── 이용자 가입 및 광고 계정 만들기 ─────────────────────── */
 const signup: GuideDoc = {
   ...meta("signup"),
-  updated: "2026-12-12",
+  updated: "2026-12-13",
   group: "start",
   lead: "이메일로 가입하고, 개인·사업자 광고 계정을 만들어요.",
   sections: [
@@ -96,16 +95,16 @@ const signup: GuideDoc = {
               <>
                 광고해요 로그인 페이지(
                 <Ext href="https://www.bomyeon.com/signin">www.bomyeon.com</Ext>
-                )에서 이용자 가입 버튼을 눌러 가입해 주세요.
+                )에서 회원가입을 눌러 가입해 주세요.
               </>
             }
           >
             <Shot
               src={signup0}
-              width={651}
-              height={612}
-              max={360}
-              alt="광고해요 로그인 화면. 이메일·비밀번호 입력란 아래에 이용자 가입 버튼이 있다"
+              width={1008}
+              height={860}
+              max={400}
+              alt="광고해요 로그인 화면. 이메일·비밀번호 입력란과 로그인 버튼 아래에 회원가입이 있다"
             />
           </Step>
           <Step no={2} title="이메일 주소와 비밀번호를 입력해 주세요.">
@@ -131,10 +130,10 @@ const signup: GuideDoc = {
             />
             <Shot
               src={signup1}
-              width={1208}
-              height={1247}
-              max={480}
-              alt="이메일 인증 화면. 이메일 주소로 인증을 요청하고, 메일로 받은 6자리 인증코드를 입력한다"
+              width={1008}
+              height={984}
+              max={400}
+              alt="이메일 인증 화면. 메일로 받은 인증 코드 6자리를 입력하고 인증하기를 누른다"
             />
           </Step>
           <Step no={4} title="이용자 가입 완료! 가입한 정보로 로그인해 주세요.">
@@ -183,10 +182,10 @@ const signup: GuideDoc = {
           >
             <Shot
               src={signup2}
-              width={826}
-              height={787}
-              max={440}
-              alt="광고 계정 목록 화면. 상단에 + 새 광고 계정 만들기 버튼이 있다"
+              width={1252}
+              height={456}
+              max={520}
+              alt="광고 계정 선택 화면. 내 광고 계정 리스트 오른쪽에 + 새 광고 계정 만들기 버튼이 있다"
             />
           </Step>
           <Step no={2} title="사업자번호가 있는지에 따라 광고 계정을 골라 주세요.">
@@ -207,9 +206,9 @@ const signup: GuideDoc = {
             </P>
             <Shot
               src={signup3}
-              width={871}
-              height={421}
-              max={480}
+              width={1252}
+              height={550}
+              max={520}
               alt="광고 계정 유형 선택 화면. 개인 광고와 사업자 광고 중 하나를 고른다"
             />
           </Step>
@@ -248,24 +247,17 @@ const signup: GuideDoc = {
             <div className="grid gap-4 md:grid-cols-2">
               <Shot
                 src={signup4}
-                width={861}
-                height={867}
+                width={1252}
+                height={1092}
                 alt="사업자 광고 계정 생성 화면. 사업자 등록번호, 대표자 성명, 개업일 입력란이 있다"
               />
               <Shot
                 src={signup5}
-                width={837}
-                height={1210}
-                alt="사업자 광고 계정의 나머지 정보 입력 화면. 상호, 주소, 업종, 업태, 계좌번호, 광고 계정명, 광고 계정 계약관계, 광고주명 입력란이 있다"
+                width={1252}
+                height={2276}
+                alt="사업자 정보를 확인한 뒤의 입력 화면. 계약관계, 광고주명(상호), 주소, 계좌번호, 광고 계정명 입력란과 증빙서류를 올리는 칸이 있다"
               />
             </div>
-            <Shot
-              src={signup6}
-              width={556}
-              height={271}
-              max={360}
-              alt="광고 계정이 생성되었다는 알림창. 사업자등록증과 통장사본을 올리지 않으면 정상적인 광고 운영이 어렵다는 안내와 나중에 하기, 업로드 하기 버튼이 있다"
-            />
           </Step>
           <Step no={4} title="계정 운영을 위한 증빙서류를 올려 주세요.">
             <P>
@@ -288,10 +280,10 @@ const signup: GuideDoc = {
             />
             <Shot
               src={signup7}
-              width={1218}
-              height={510}
-              max={620}
-              alt="증빙서류 업로드 화면. 사업자등록증, 통장사본, 광고 대행 확인서를 올리는 칸이 있다"
+              width={1156}
+              height={620}
+              max={560}
+              alt="증빙서류를 올리는 칸. 사업자등록증, 통장사본, 광고 대행 확인서를 올리고 광고 대행 확인서 양식을 내려받을 수 있다"
             />
           </Step>
           <Step no={5} title="광고 계정 심사">
@@ -307,10 +299,10 @@ const signup: GuideDoc = {
             />
             <Shot
               src={signup8}
-              width={790}
-              height={321}
-              max={460}
-              alt="광고 계정 심사 상태 표시. 심사 중인 계정에 안내 문구가 붙어 있다"
+              width={1252}
+              height={200}
+              max={560}
+              alt="광고 계정 리스트의 심사 중인 계정. 확인 중 표시와 최대 5영업일 안에 이메일로 알려 드린다는 안내가 붙어 있다"
             />
           </Step>
           <Step no={6} title="광고 계정 생성 완료">
