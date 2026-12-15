@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { AD_DIFFERENCES, AD_LENGTHS, AD_PRICE, REWARD } from "../content"
+import { AD_DIFFERENCES, AD_LENGTHS, AD_PRICE, BANNER_CPC, REWARD } from "../content"
 import { Check, cx } from "../shared/ui"
 import { guidePath, type GuideSlug } from "../sites"
 
@@ -163,6 +163,173 @@ export function Shot({
           {caption}
         </figcaption>
       )}
+    </figure>
+  )
+}
+
+/* 광고 상태 이름 — 콘솔의 광고 카드와 같은 색입니다. 뜻은 글자가 전하고, 색은 빨리 찾도록 돕습니다. */
+const STATUS_COLOR = {
+  "작성 중": "text-ink-3",
+  "심사 중": "text-[#9a5b00]",
+  "심사 보류": "text-[#9a5b00]",
+  "심사 반려": "text-[#c9283a]",
+  심사취소: "text-ink-3",
+  "승인 완료": "text-[#14803f]",
+  "집행 전": "text-brand-700",
+  "집행 중": "text-[#14803f]",
+  "집행 완료": "text-ink-3",
+  "집행 중단": "text-ink-3",
+  "광고 중단": "text-[#c9283a]",
+}
+type AdStatus = keyof typeof STATUS_COLOR
+
+export function Status({ name, note }: { name: AdStatus; note?: string }) {
+  return (
+    <span className={cx("font-bold whitespace-nowrap", STATUS_COLOR[name])}>
+      {name}
+      {note && ` · ${note}`}
+    </span>
+  )
+}
+
+/* 광고 카드 그림 — 콘솔의 광고 카드와 같은 구성으로 그린 예시입니다. 화면 캡처와 달리
+ * 휴대폰에서도 글자가 작아지지 않습니다. 콘솔에서 항목이나 버튼 이름이 바뀌면 함께 고쳐 주세요. */
+type AdCardSample = {
+  status: AdStatus
+  note?: string
+  date?: string
+  name: string
+  /* 끝까지 시청 수 — 지출은 여기에 15초 광고 단가를 곱해 보여 줍니다. */
+  views: number
+  target: string
+  reason?: string
+  actions: { name: string; main?: boolean }[]
+}
+const AD_CARDS = {
+  running: {
+    status: "집행 중",
+    date: "11.01 ~ 11.15",
+    name: "신메뉴 영상",
+    views: 4120,
+    target: "20대 · 서울",
+    actions: [{ name: "중단하기" }, { name: "광고 내용 보기" }],
+  },
+  reviewing: {
+    status: "심사 중",
+    date: "승인 후 즉시",
+    name: "겨울 메뉴 예고",
+    views: 0,
+    target: "전체",
+    actions: [{ name: "신청 취소" }, { name: "광고 내용 보기" }],
+  },
+  rejected: {
+    status: "심사 반려",
+    note: "수정 필요",
+    name: "리뷰 이벤트 영상",
+    views: 0,
+    target: "전체",
+    reason: "광고 문구 끝에 마침표(.)를 쓸 수 없어요.",
+    actions: [{ name: "삭제하기" }, { name: "이어서 작성하기", main: true }],
+  },
+} satisfies Record<string, AdCardSample>
+const AD_CARD_BUDGET = 100_000
+
+/* marks 에 적은 부분에만 차례대로 ⓐⓑⓒ…를 붙이고, caption 이 그 글자를 설명합니다. */
+export function AdCardFigure({
+  show,
+  marks,
+  label,
+  caption,
+}: {
+  show: (keyof typeof AD_CARDS)[]
+  marks: ("status" | "result" | "reason" | "actions")[]
+  label: string
+  caption: ReactNode
+}) {
+  const mark = (part: (typeof marks)[number]) =>
+    marks.includes(part) && (
+      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[11px] leading-none font-bold text-white">
+        {"abcd"[marks.indexOf(part)]}
+      </span>
+    )
+  return (
+    <figure className="mt-1">
+      <div
+        role="img"
+        aria-label={label}
+        className={cx(
+          "grid gap-3 rounded-[24px] bg-fill-2 p-2 ring-1 ring-line sm:p-3 xl:gap-4 xl:p-4",
+          show.length > 1 ? "md:grid-cols-2" : "md:grid-cols-[minmax(0,380px)] md:justify-center",
+        )}
+      >
+        {show.map((key) => {
+          const ad: AdCardSample = AD_CARDS[key]
+          const rows = [
+            ["끝까지 시청 수", ad.views ? ad.views.toLocaleString("ko-KR") : "-"],
+            [
+              "지출 / 예산",
+              `${(ad.views * AD_PRICE[15]).toLocaleString("ko-KR")} / ${AD_CARD_BUDGET.toLocaleString("ko-KR")}원`,
+            ],
+            ["광고 단가", `${AD_PRICE[15]}원`],
+            ["타겟", ad.target],
+          ]
+          return (
+            <div key={key} className="flex flex-col gap-3 rounded-2xl bg-surface p-3.5 ring-1 ring-line sm:p-4 xl:p-5">
+              <div className="flex items-center gap-2 text-[14px] leading-[1.5]">
+                {mark("status")}
+                <Status name={ad.status} note={ad.note} />
+                {ad.date && <span className="num text-[13px] text-ink-3">{ad.date}</span>}
+              </div>
+              <div className="flex gap-2.5 sm:gap-3">
+                {/* 아주 좁은 휴대폰에서는 소재 자리를 빼서 숫자가 한 줄에 들어가게 합니다. */}
+                <div className="hidden h-[72px] w-[54px] shrink-0 place-items-center rounded-lg bg-fill text-ink-3 min-[375px]:grid xl:h-[84px] xl:w-[63px]">
+                  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor">
+                    <path d="M8 5.5v13L18.5 12 8 5.5z" />
+                  </svg>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 text-[15px] leading-[1.4] font-bold text-ink">
+                    {mark("result")}
+                    {ad.name}
+                  </p>
+                  <dl className="mt-1.5 grid gap-0.5 text-[13px] leading-[1.5]">
+                    {rows.map(([k, v]) => (
+                      <div key={k} className="flex justify-between gap-2">
+                        <dt className="whitespace-nowrap text-ink">{k}</dt>
+                        <dd className="num text-right text-ink-3">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {!ad.reason && <p className="mt-1 text-[13px] leading-[1.5] font-semibold text-brand-700">성과 보기</p>}
+                </div>
+              </div>
+              {ad.reason && (
+                <div className="flex gap-2 rounded-lg bg-[#fdecee] px-3 py-2.5 text-[13px] leading-[1.55] text-ink">
+                  {mark("reason")}
+                  <p>
+                    <span className="font-bold text-[#c9283a]">반려 사유</span> · {ad.reason}
+                  </p>
+                </div>
+              )}
+              <div className="mt-auto flex items-center gap-2">
+                {mark("actions")}
+                {ad.actions.map((a) => (
+                  <span
+                    key={a.name}
+                    className={cx(
+                      "grid min-h-9 flex-1 place-items-center rounded-lg px-1 text-[12px] font-bold whitespace-nowrap min-[375px]:text-[13px]",
+                      a.main ? "bg-brand-700 text-white" : "bg-fill text-ink",
+                    )}
+                  >
+                    {a.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <figcaption className="mt-3 text-center text-[14px] leading-[1.6] text-balance text-ink-3">{caption}</figcaption>
     </figure>
   )
 }
@@ -425,6 +592,105 @@ export function Glossary({ items }: { items: [string, ReactNode][] }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+/* 광고 상품 카드 — 콘솔 첫 화면(로그인 전)의 상품 카드와 같은 색·문구입니다. 콘솔에서 카드를
+ * 누르면 소개 문서가 열리고, 여기서 다시 누르면 그 상품의 단락으로 갑니다. 색이 곧 상품을
+ * 뜻하므로 다른 곳에는 쓰지 않습니다. 구매 광고 단가는 등록 문서의 최소 단가 표와 같은 값입니다. */
+const PRODUCTS = [
+  {
+    id: "video",
+    name: "영상 광고",
+    when: "끝까지 본 시청에만",
+    price: `${AD_PRICE[15]}원부터`,
+    where: "보면소득에 노출돼요",
+    from: "#f1f4fb",
+    to: "#c9d8f3",
+    ink: "#1a4fb0",
+    icon: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="M10.5 9.5v5l4-2.5-4-2.5z" />
+      </>
+    ),
+  },
+  {
+    id: "banner",
+    name: "배너 광고",
+    when: "클릭했을 때만",
+    price: `${BANNER_CPC}원부터`,
+    where: "참여소득에 노출돼요",
+    from: "#f0f7f3",
+    to: "#c4ead6",
+    ink: "#086337",
+    icon: (
+      <>
+        <path d="M11 16H5.5A2.5 2.5 0 013 13.5v-6A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v3" />
+        <path d="M13.5 12.5l7.5 2.9-3.3 1.3-1.3 3.3-2.9-7.5z" />
+      </>
+    ),
+  },
+  {
+    id: "place",
+    name: "구매 광고",
+    when: "실제로 구매했을 때만",
+    price: "4,000원부터",
+    where: "사면소득에 노출돼요",
+    from: "#fbf4ee",
+    to: "#f6dcc4",
+    ink: "#8f3f00",
+    icon: (
+      <>
+        <path d="M5.5 8h13l-.9 10.7A2.5 2.5 0 0115.1 21H8.9a2.5 2.5 0 01-2.5-2.3L5.5 8z" />
+        <path d="M9 11V6.5a3 3 0 016 0V11" />
+      </>
+    ),
+  },
+]
+
+export function ProductCards() {
+  return (
+    <ul aria-label="광고 상품" className="grid gap-3 md:grid-cols-3">
+      {PRODUCTS.map((p) => (
+        <li key={p.id}>
+          <a
+            href={`#${p.id}`}
+            className="relative flex h-full flex-col rounded-2xl p-5 transition-[filter] hover:brightness-[.98] md:min-h-[212px]"
+            style={{
+              background: `linear-gradient(135deg, ${p.from} 20%, ${p.to})`,
+              boxShadow: `inset 0 0 0 1px ${p.to}`,
+            }}
+          >
+            <span className="text-[14px] leading-[1.4] font-bold" style={{ color: p.ink }}>
+              {p.name}
+            </span>
+            <span className="mt-1.5 text-[19px] leading-[1.4] font-bold text-ink-strong lg:text-[18px] xl:text-[20px]">
+              <span className="block">{p.when}</span>
+              <span className="num block">{p.price}</span>
+            </span>
+            <span className="mt-1.5 text-[14px] leading-[1.5] text-ink-2">{p.where}</span>
+            <span
+              aria-hidden
+              className="absolute right-5 bottom-5 grid size-12 place-items-center rounded-[14px] bg-white/55"
+              style={{ color: p.ink }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {p.icon}
+              </svg>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }
 
