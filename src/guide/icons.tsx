@@ -67,27 +67,31 @@ const paths: Record<GuideSlug, ReactNode> = {
   ),
 }
 
+/* card 는 가이드 홈 카드용 — 색이 번지는 바탕 위라 칸을 반투명한 흰색으로 둡니다. */
+const tile = {
+  sm: "size-10 rounded-xl bg-brand-50 text-brand-600 md:size-12 md:rounded-[14px]",
+  md: "size-12 rounded-[14px] bg-brand-50 text-brand-600",
+  card: "size-12 rounded-[14px] bg-white/70 text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white md:size-14 md:rounded-2xl",
+}
+const glyph = { sm: "size-5 md:size-6", md: "size-6", card: "size-6 md:size-7" }
+
 export function DocIcon({
   slug,
   size = "md",
   className,
 }: {
   slug: GuideSlug
-  size?: "sm" | "md"
+  size?: keyof typeof tile
   className?: string
 }) {
   return (
     <span
       aria-hidden
-      className={cx(
-        "grid shrink-0 place-items-center bg-brand-50 text-brand-600",
-        size === "md" ? "size-12 rounded-[14px]" : "size-10 rounded-xl md:size-12 md:rounded-[14px]",
-        className,
-      )}
+      className={cx("grid shrink-0 place-items-center", tile[size], className)}
     >
       <svg
         viewBox="0 0 24 24"
-        className={size === "md" ? "size-6" : "size-5 md:size-6"}
+        className={glyph[size]}
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
