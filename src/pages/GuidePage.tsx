@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react"
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { COMPANY, LINKS } from "../content"
 import { Button, Container, SplitWords, cx, isPlainClick } from "../shared/ui"
 import { GUIDE_HOME, type GuideSlug } from "../sites"
@@ -99,35 +99,34 @@ function Hub({ missing }: { missing?: boolean }) {
                 <ul className={cx("mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-5", count % 3 === 0 && "lg:grid-cols-3")}>
                   {docs.map((d) => (
                     <li key={d.slug}>
-                      <DocCard doc={d} />
+                      <HubCard
+                        href={docHref(d.slug)}
+                        slug={d.slug}
+                        title={d.title}
+                        lead={d.lead}
+                        art={<DocIcon slug={d.slug} size="card" />}
+                      />
                     </li>
                   ))}
                   {g.id === "start" && (
                     <li className="md:max-lg:col-span-2">
-                      <a
+                      <HubCard
                         href={import.meta.env.BASE_URL}
-                        className="group relative flex h-full flex-col justify-between gap-8 rounded-[32px] bg-fill-2 p-6 ring-1 ring-line transition-colors hover:bg-fill md:p-8"
-                      >
-                        <div>
-                          {/* 다른 문서 카드와 달리 보면소득 앱으로 가는 카드라 앱 아이콘을 붙입니다. */}
+                        label="광고가 노출되는 곳"
+                        title="보면소득 둘러보기"
+                        lead="내 광고를 보게 될 사람들이 쓰는 앱이에요."
+                        /* 다른 문서 카드와 달리 보면소득 앱으로 가는 카드라 앱 아이콘을 붙입니다. */
+                        art={
                           <img
                             src={logoBomyeon}
                             alt=""
-                            width={48}
-                            height={48}
+                            width={56}
+                            height={56}
                             loading="lazy"
-                            className="mb-4 block size-12 rounded-[14px] shadow-card"
+                            className="block size-12 rounded-[14px] md:size-14 md:rounded-2xl"
                           />
-                          <p className="text-[13px] font-semibold text-ink-3">광고가 노출되는 곳</p>
-                          <h3 className="mt-2 text-[20px] leading-[1.45] font-bold text-ink md:text-[22px]">
-                            보면소득 둘러보기
-                          </h3>
-                          <p className="mt-2 text-[15px] leading-[1.6] text-ink-2">
-                            내 광고를 보게 될 사람들이 쓰는 앱이에요.
-                          </p>
-                        </div>
-                        <Chevron className="absolute top-6 right-6 md:static md:self-end" />
-                      </a>
+                        }
+                      />
                     </li>
                   )}
                 </ul>
@@ -177,44 +176,41 @@ function Journey() {
   )
 }
 
-function DocCard({ doc }: { doc: GuideDoc }) {
+/* 가이드 홈 카드 — 콘솔 첫 화면의 '광고 상품' 카드와 같은 형식(번지는 바탕, 얇은 테두리,
+ * 맨 위 제목, 오른쪽 아래 그림)입니다. 콘솔의 파랑·초록·주황은 영상·배너·구매 광고를
+ * 뜻하는 색이라 문서 카드는 연파랑 한 가지만 쓰고, 문서가 아닌 카드(slug 없음)는 회색입니다. */
+function HubCard({
+  href,
+  slug,
+  label,
+  title,
+  lead,
+  art,
+}: {
+  href: string
+  slug?: GuideSlug
+  label?: string
+  title: string
+  lead: string
+  art: ReactNode
+}) {
   return (
     <a
-      href={docHref(doc.slug)}
-      data-doc={doc.slug}
-      className="group relative flex h-full flex-col justify-between gap-8 rounded-[32px] bg-surface p-6 shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-float md:p-8"
-    >
-      <div>
-        <DocIcon slug={doc.slug} className="mb-4" />
-        <h3 className="text-[20px] leading-[1.45] font-bold text-ink md:text-[22px]">
-          {doc.title}
-        </h3>
-        <p className="mt-2 text-[15px] leading-[1.6] text-ink-2">{doc.lead}</p>
-      </div>
-      <Chevron className="absolute top-6 right-6 md:static md:self-end" />
-    </a>
-  )
-}
-
-function Chevron({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
+      href={href}
+      data-doc={slug}
       className={cx(
-        "grid size-10 place-items-center rounded-full bg-fill text-ink-3 transition-colors group-hover:bg-brand-600 group-hover:text-white",
-        className,
+        "group relative flex h-full min-h-44 flex-col justify-between gap-4 rounded-3xl p-6 ring-1 ring-inset transition-[filter] hover:brightness-[.98] md:min-h-54 md:p-8",
+        slug ? "bg-[linear-gradient(135deg,#f8fbff_20%,#dcebfd)] ring-[#d6e6fa]" : "bg-fill-2 ring-line",
       )}
     >
-      <svg viewBox="0 0 20 20" className="size-5" fill="none">
-        <path
-          d="M4 10h11M11 5.5L15.5 10 11 14.5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
+      <div>
+        {label && <p className="mb-1 text-[14px] leading-[1.4] font-bold text-ink-3">{label}</p>}
+        <h3 className="text-[20px] leading-[1.45] font-bold text-ink-strong md:text-[22px]">{title}</h3>
+        {/* 좁은 화면에서는 그림이 설명 옆에 놓여서 그 자리를 비워 둡니다. */}
+        <p className="mt-2 pr-16 text-[15px] leading-[1.6] text-ink-2 md:pr-0">{lead}</p>
+      </div>
+      <span className="absolute right-5 bottom-5 md:static md:-mr-2 md:-mb-2 md:self-end">{art}</span>
+    </a>
   )
 }
 
