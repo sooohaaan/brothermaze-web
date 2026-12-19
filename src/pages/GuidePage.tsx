@@ -6,6 +6,14 @@ import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
 import { docHref } from "../guide/blocks"
 import { DocIcon } from "../guide/icons"
 import logoBomyeon from "../assets/logo-bomyeon.png"
+import artVideo from "../assets/3d/guide-video.webp"
+import artSignup from "../assets/3d/guide-signup.webp"
+import artCharge from "../assets/3d/guide-charge.webp"
+import artRegister from "../assets/3d/guide-register.webp"
+import artReview from "../assets/3d/guide-review.webp"
+import artPerformance from "../assets/3d/guide-performance.webp"
+import artPolicy from "../assets/3d/guide-policy.webp"
+import artAsk from "../assets/3d/guide-ask.webp"
 
 /*
  * 광고해요 서비스 이용 가이드 — 노션 가이드를 광고해요 홈페이지와 같은
@@ -104,7 +112,17 @@ function Hub({ missing }: { missing?: boolean }) {
                         slug={d.slug}
                         title={d.title}
                         lead={d.lead}
-                        art={<DocIcon slug={d.slug} size="card" />}
+                        art={
+                          <img
+                            src={ART[d.slug]}
+                            alt=""
+                            width={96}
+                            height={96}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-19 md:w-18 xl:w-24"
+                          />
+                        }
                       />
                     </li>
                   ))}
@@ -115,7 +133,7 @@ function Hub({ missing }: { missing?: boolean }) {
                         label="광고가 노출되는 곳"
                         title="보면소득 둘러보기"
                         lead="내 광고를 보게 될 사람들이 쓰는 앱이에요."
-                        /* 다른 문서 카드와 달리 보면소득 앱으로 가는 카드라 앱 아이콘을 붙입니다. */
+                        /* 문서 카드와 달리 보면소득 앱으로 가는 카드라 3D 그림 대신 앱 아이콘을 붙입니다. */
                         art={
                           <img
                             src={logoBomyeon}
@@ -176,6 +194,19 @@ function Journey() {
   )
 }
 
+/* 문서 카드의 3D 그림 — 콘솔 첫 화면의 그림과 같은 재질·조명입니다. 원본 장면은 저장소 밖
+ * 3d-scenes/adhaeyo 에 있습니다. 소개 문서는 영상 광고 카드, 자주 묻는 질문은 문의 배너와 같은 그림을 씁니다. */
+const ART: Record<GuideSlug, string> = {
+  about: artVideo,
+  signup: artSignup,
+  charge: artCharge,
+  register: artRegister,
+  review: artReview,
+  performance: artPerformance,
+  policy: artPolicy,
+  faq: artAsk,
+}
+
 /* 가이드 홈 카드 — 콘솔 첫 화면의 '광고 상품' 카드와 같은 형식(번지는 바탕, 얇은 테두리,
  * 맨 위 제목, 오른쪽 아래 그림)입니다. 콘솔의 파랑·초록·주황은 영상·배너·구매 광고를
  * 뜻하는 색이라 문서 카드는 연파랑 한 가지만 쓰고, 문서가 아닌 카드(slug 없음)는 회색입니다. */
@@ -199,7 +230,7 @@ function HubCard({
       href={href}
       data-doc={slug}
       className={cx(
-        "group relative flex h-full min-h-44 flex-col justify-between gap-4 rounded-3xl p-6 ring-1 ring-inset transition-[filter] hover:brightness-[.98] md:min-h-54 md:p-8",
+        "relative flex h-full min-h-44 flex-col justify-between gap-4 rounded-3xl p-6 ring-1 ring-inset transition-[filter] hover:brightness-[.98] md:min-h-54 md:p-8",
         slug ? "bg-[linear-gradient(135deg,#f8fbff_20%,#dcebfd)] ring-[#d6e6fa]" : "bg-fill-2 ring-line",
       )}
     >
@@ -209,7 +240,15 @@ function HubCard({
         {/* 좁은 화면에서는 그림이 설명 옆에 놓여서 그 자리를 비워 둡니다. */}
         <p className="mt-2 pr-16 text-[15px] leading-[1.6] text-ink-2 md:pr-0">{lead}</p>
       </div>
-      <span className="absolute right-5 bottom-5 md:static md:-mr-2 md:-mb-2 md:self-end">{art}</span>
+      <span
+        className={
+          slug
+            ? "absolute right-3.5 bottom-3 md:right-5 md:bottom-4"
+            : "absolute right-5 bottom-5 md:static md:-mr-2 md:-mb-2 md:self-end"
+        }
+      >
+        {art}
+      </span>
     </a>
   )
 }
@@ -664,18 +703,16 @@ function Contact() {
   return (
     <section aria-label="문의하기" className="bg-ground pb-20 md:pb-30">
       <Container>
-        {/* 버튼 두 개를 옆에 두면 lg 미만에서는 제목이 네댓 줄로 접혀서 아래로 내립니다. */}
-        <div className="grid items-center gap-8 rounded-card bg-brand-700 px-7 py-10 text-white md:px-14 md:py-14 lg:grid-cols-[1fr_auto]">
-          <div>
-            <h2 className="text-[24px] leading-[1.4] font-bold md:text-[32px]">
-              광고 소재 만들기가 어렵거나
-              <br className="hidden sm:block" /> 궁금한 점이 있으신가요?
-            </h2>
-            <p className="mt-3 text-base leading-[1.6] text-white md:text-lg">
-              {COMPANY.email}으로 메일을 보내 주시면 광고해요가 도와드릴게요.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
+        {/* 그림은 넓은 화면에서 글 오른쪽, 휴대폰에서 버튼 아래에 놓여서 그 자리를 비워 둡니다. */}
+        <div className="relative rounded-card bg-brand-700 px-7 pt-10 pb-[150px] text-white md:px-14 md:py-14">
+          <h2 className="text-[24px] leading-[1.4] font-bold md:text-[32px]">
+            광고 소재 만들기가 어렵거나
+            <br className="hidden sm:block" /> 궁금한 점이 있으신가요?
+          </h2>
+          <p className="mt-3 text-base leading-[1.6] text-white md:text-lg md:max-lg:max-w-[400px]">
+            {COMPANY.email}으로 메일을 보내 주시면 광고해요가 도와드릴게요.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
             <Button href={`mailto:${COMPANY.email}`} variant="white">
               메일 보내기
             </Button>
@@ -686,6 +723,15 @@ function Contact() {
               광고해요 로그인
             </a>
           </div>
+          <img
+            src={artAsk}
+            alt=""
+            width={230}
+            height={230}
+            loading="lazy"
+            decoding="async"
+            className="absolute right-5 bottom-[18px] w-31 md:top-1/2 md:right-10 md:bottom-auto md:w-44 md:-translate-y-1/2 lg:right-18 lg:w-[230px]"
+          />
         </div>
       </Container>
     </section>

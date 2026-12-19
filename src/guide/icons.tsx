@@ -4,7 +4,8 @@ import type { GuideSlug } from "../sites"
 
 /*
  * 가이드 문서 아이콘 — 홈페이지의 체크·화살표 아이콘과 같은 선 아이콘
- * (24 격자, 선 굵기 2, 둥근 끝)입니다. 목차 카드와 문서 제목에만 씁니다.
+ * (24 격자, 선 굵기 2, 둥근 끝)입니다. 가이드 홈의 5단계와 문서 제목에만 씁니다.
+ * 가이드 홈의 문서 카드는 3D 그림(GuidePage 의 ART)을 씁니다.
  */
 const paths: Record<GuideSlug, ReactNode> = {
   /* 광고해요 소개와 광고 상품 — 재생 버튼 */
@@ -67,13 +68,11 @@ const paths: Record<GuideSlug, ReactNode> = {
   ),
 }
 
-/* card 는 가이드 홈 카드용 — 색이 번지는 바탕 위라 칸을 반투명한 흰색으로 둡니다. */
 const tile = {
   sm: "size-10 rounded-xl bg-brand-50 text-brand-600 md:size-12 md:rounded-[14px]",
   md: "size-12 rounded-[14px] bg-brand-50 text-brand-600",
-  card: "size-12 rounded-[14px] bg-white/70 text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white md:size-14 md:rounded-2xl",
 }
-const glyph = { sm: "size-5 md:size-6", md: "size-6", card: "size-6 md:size-7" }
+const glyph = { sm: "size-5 md:size-6", md: "size-6" }
 
 export function DocIcon({
   slug,

@@ -2,6 +2,9 @@ import type { ReactNode } from "react"
 import { AD_DIFFERENCES, AD_LENGTHS, AD_PRICE, BANNER_CPC, REWARD } from "../content"
 import { Check, cx } from "../shared/ui"
 import { guidePath, type GuideSlug } from "../sites"
+import artVideo from "../assets/3d/guide-video.webp"
+import artBanner from "../assets/3d/guide-banner.webp"
+import artPlace from "../assets/3d/guide-place.webp"
 
 export const docHref = (slug?: GuideSlug, at?: string) =>
   import.meta.env.BASE_URL + guidePath(slug) + (at ? `#${at}` : "")
@@ -595,7 +598,7 @@ export function Glossary({ items }: { items: [string, ReactNode][] }) {
   )
 }
 
-/* 광고 상품 카드 — 콘솔 첫 화면(로그인 전)의 상품 카드와 같은 색·문구입니다. 콘솔에서 카드를
+/* 광고 상품 카드 — 콘솔 첫 화면(로그인 전)의 상품 카드와 같은 색·문구·그림입니다. 콘솔에서 카드를
  * 누르면 소개 문서가 열리고, 여기서 다시 누르면 그 상품의 단락으로 갑니다. 색이 곧 상품을
  * 뜻하므로 다른 곳에는 쓰지 않습니다. 구매 광고 단가는 등록 문서의 최소 단가 표와 같은 값입니다. */
 const PRODUCTS = [
@@ -608,12 +611,7 @@ const PRODUCTS = [
     from: "#f1f4fb",
     to: "#c9d8f3",
     ink: "#1a4fb0",
-    icon: (
-      <>
-        <rect x="3" y="5" width="18" height="14" rx="3" />
-        <path d="M10.5 9.5v5l4-2.5-4-2.5z" />
-      </>
-    ),
+    art: artVideo,
   },
   {
     id: "banner",
@@ -624,12 +622,7 @@ const PRODUCTS = [
     from: "#f0f7f3",
     to: "#c4ead6",
     ink: "#086337",
-    icon: (
-      <>
-        <path d="M11 16H5.5A2.5 2.5 0 013 13.5v-6A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v3" />
-        <path d="M13.5 12.5l7.5 2.9-3.3 1.3-1.3 3.3-2.9-7.5z" />
-      </>
-    ),
+    art: artBanner,
   },
   {
     id: "place",
@@ -640,12 +633,7 @@ const PRODUCTS = [
     from: "#fbf4ee",
     to: "#f6dcc4",
     ink: "#8f3f00",
-    icon: (
-      <>
-        <path d="M5.5 8h13l-.9 10.7A2.5 2.5 0 0115.1 21H8.9a2.5 2.5 0 01-2.5-2.3L5.5 8z" />
-        <path d="M9 11V6.5a3 3 0 016 0V11" />
-      </>
-    ),
+    art: artPlace,
   },
 ]
 
@@ -670,23 +658,15 @@ export function ProductCards() {
               <span className="num block">{p.price}</span>
             </span>
             <span className="mt-1.5 text-[14px] leading-[1.5] text-ink-2">{p.where}</span>
-            <span
-              aria-hidden
-              className="absolute right-5 bottom-5 grid size-12 place-items-center rounded-[14px] bg-white/55"
-              style={{ color: p.ink }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="size-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                {p.icon}
-              </svg>
-            </span>
+            <img
+              src={p.art}
+              alt=""
+              width={96}
+              height={96}
+              loading="lazy"
+              decoding="async"
+              className="absolute right-3.5 bottom-3 w-16 min-[360px]:w-[min(96px,34%)]"
+            />
           </a>
         </li>
       ))}
