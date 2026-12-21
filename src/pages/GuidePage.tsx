@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { COMPANY, LINKS } from "../content"
-import { Button, Container, SplitWords, cx, isPlainClick } from "../shared/ui"
+import { Container, SplitWords, cx, isPlainClick } from "../shared/ui"
 import { GUIDE_HOME, type GuideSlug } from "../sites"
 import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
 import { docHref } from "../guide/blocks"
@@ -14,6 +14,7 @@ import artReview from "../assets/3d/guide-review.webp"
 import artPerformance from "../assets/3d/guide-performance.webp"
 import artPolicy from "../assets/3d/guide-policy.webp"
 import artAsk from "../assets/3d/guide-ask.webp"
+import artContact from "../assets/3d/guide-contact.webp"
 
 /*
  * 광고해요 서비스 이용 가이드 — 노션 가이드를 광고해요 홈페이지와 같은
@@ -699,39 +700,50 @@ function PagerCard({ doc, dir }: { doc: GuideDoc; dir: "prev" | "next" }) {
 }
 
 /* ── 문의 — 노션 첫 화면의 💡 안내 ─────────────────────── */
+/* 광고주 콘솔 첫 화면의 신규회원 지원 배너와 같은 모양이에요. 두 버튼은 폭이 같고, 순서도 콘솔처럼 테두리 버튼이 먼저예요.
+   파란 바탕에서는 기본 파란 초점 테두리가 안 보여서 흰색으로 그려요. */
+const CONTACT_BTN =
+  "inline-flex h-12 w-full items-center justify-center rounded-full text-base font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-white md:h-11 md:w-[150px] md:text-[15px] lg:h-[51px] lg:w-[198px] lg:text-base"
+
 function Contact() {
   return (
     <section aria-label="문의하기" className="bg-ground pb-20 md:pb-30">
       <Container>
-        {/* 그림은 넓은 화면에서 글 오른쪽, 휴대폰에서 버튼 아래에 놓여서 그 자리를 비워 둡니다. */}
-        <div className="relative rounded-card bg-brand-700 px-7 pt-10 pb-[150px] text-white md:px-14 md:py-14">
-          <h2 className="text-[24px] leading-[1.4] font-bold md:text-[32px]">
-            광고 소재 만들기가 어렵거나
-            <br className="hidden sm:block" /> 궁금한 점이 있으신가요?
-          </h2>
-          <p className="mt-3 text-base leading-[1.6] text-white md:text-lg md:max-lg:max-w-[400px]">
-            {COMPANY.email}으로 메일을 보내 주시면 광고해요가 도와드릴게요.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button href={`mailto:${COMPANY.email}`} variant="white">
-              메일 보내기
-            </Button>
-            <a
-              href={LINKS.console}
-              className="inline-flex h-14 items-center justify-center rounded-full px-8 text-[17px] font-bold text-white ring-1 ring-white/60 ring-inset transition-colors hover:bg-white/10"
-            >
-              광고해요 로그인
-            </a>
-          </div>
+        {/* 휴대폰에서는 그림이 맨 위에 놓여요. 넓은 화면에서는 가로 3 : 세로 1이고(글이 길면 높이가 늘어요), 그림은 오른쪽 아래에 붙고,
+            글은 그림을 뺀 왼쪽 칸의 가운데에 놓여요. 콘솔 배너(본문 1200px)의 글 칸 644px·그림 580px·오른쪽 여백 20px을 비율로 옮겼어요. */}
+        <div className="relative flex flex-col items-center rounded-[20px] bg-[linear-gradient(180deg,#5aa5f5,#1568cc_48%,#0a55b5)] px-6 pb-6 text-center text-white md:aspect-[3/1] md:items-start md:justify-center md:rounded-3xl md:bg-[linear-gradient(100deg,#0a55b5,#0f62c6_45%,#5aa5f5)] md:px-0 md:py-8">
           <img
-            src={artAsk}
+            src={artContact}
             alt=""
-            width={230}
-            height={230}
+            width={1200}
+            height={828}
             loading="lazy"
             decoding="async"
-            className="absolute right-5 bottom-[18px] w-31 md:top-1/2 md:right-10 md:bottom-auto md:w-44 md:-translate-y-1/2 lg:right-18 lg:w-[230px]"
+            className="w-[min(330px,calc(100%+16px))] max-w-none md:absolute md:right-[1.67%] md:bottom-0 md:w-[48.33%]"
           />
+          <div className="relative flex w-full flex-col items-center md:w-[53.67%] md:px-6">
+            <h2 className="text-[24px] leading-8 font-bold lg:text-[32px] lg:leading-10">
+              광고 소재 만들기가 어렵거나
+              <br className="hidden sm:block" /> 궁금한 점이 있으신가요?
+            </h2>
+            <p className="mt-3 text-base leading-[1.6] text-balance text-white md:text-[15px] lg:text-[17px]">
+              {COMPANY.email}으로 메일을 보내 주시면 광고해요가 도와드릴게요.
+            </p>
+            <div className="mt-5 flex w-[min(100%,300px)] flex-col gap-2 md:mt-6 md:w-auto md:flex-row lg:mt-8">
+              <a
+                href={LINKS.console}
+                className={cx(CONTACT_BTN, "text-white ring-1 ring-white/40 ring-inset hover:bg-white/10")}
+              >
+                광고해요 로그인
+              </a>
+              <a
+                href={`mailto:${COMPANY.email}`}
+                className={cx(CONTACT_BTN, "bg-white text-brand-700 hover:bg-brand-50")}
+              >
+                메일 보내기
+              </a>
+            </div>
+          </div>
         </div>
       </Container>
     </section>
