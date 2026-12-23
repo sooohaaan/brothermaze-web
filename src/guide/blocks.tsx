@@ -4,7 +4,6 @@ import { Check, cx } from "../shared/ui"
 import { guidePath, type GuideSlug } from "../sites"
 import artVideo from "../assets/3d/guide-video.webp"
 import artBanner from "../assets/3d/guide-banner.webp"
-import artPlace from "../assets/3d/guide-place.webp"
 
 export const docHref = (slug?: GuideSlug, at?: string) =>
   import.meta.env.BASE_URL + guidePath(slug) + (at ? `#${at}` : "")
@@ -600,7 +599,7 @@ export function Glossary({ items }: { items: [string, ReactNode][] }) {
 
 /* 광고 상품 카드 — 콘솔 첫 화면(로그인 전)의 상품 카드와 같은 색·문구·그림입니다. 콘솔에서 카드를
  * 누르면 소개 문서가 열리고, 여기서 다시 누르면 그 상품의 단락으로 갑니다. 색이 곧 상품을
- * 뜻하므로 다른 곳에는 쓰지 않습니다. 구매 광고 단가는 등록 문서의 최소 단가 표와 같은 값입니다. */
+ * 뜻하므로 다른 곳에는 쓰지 않습니다. */
 const PRODUCTS = [
   {
     id: "video",
@@ -624,22 +623,11 @@ const PRODUCTS = [
     ink: "#086337",
     art: artBanner,
   },
-  {
-    id: "place",
-    name: "구매 광고",
-    when: "실제로 구매했을 때만",
-    price: "4,000원부터",
-    where: "사면소득에 노출돼요",
-    from: "#fbf4ee",
-    to: "#f6dcc4",
-    ink: "#8f3f00",
-    art: artPlace,
-  },
 ]
 
 export function ProductCards() {
   return (
-    <ul aria-label="광고 상품" className="grid gap-3 md:grid-cols-3">
+    <ul aria-label="광고 상품" className="grid gap-3 md:grid-cols-2">
       {PRODUCTS.map((p) => (
         <li key={p.id}>
           <a

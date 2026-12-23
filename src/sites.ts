@@ -70,7 +70,7 @@ export const GUIDE_DOCS: GuideMeta[] = [
   {
     slug: "about",
     title: "광고해요 소개와 광고 상품",
-    description: "광고해요가 어떤 서비스인지, 영상 광고·배너 광고·구매 광고는 어떻게 다른지 알려드려요.",
+    description: "광고해요가 어떤 서비스인지, 영상 광고와 배너 광고는 어떻게 다른지 알려드려요.",
   },
   {
     slug: "signup",
