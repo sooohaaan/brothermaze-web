@@ -6,7 +6,7 @@ import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
 import { docHref } from "../guide/blocks"
 import { DocIcon } from "../guide/icons"
 import logoBomyeon from "../assets/logo-bomyeon.png"
-import artVideo from "../assets/3d/guide-video.webp"
+import artAbout from "../assets/3d/guide-about.webp"
 import artSignup from "../assets/3d/guide-signup.webp"
 import artCharge from "../assets/3d/guide-charge.webp"
 import artRegister from "../assets/3d/guide-register.webp"
@@ -196,9 +196,9 @@ function Journey() {
 }
 
 /* 문서 카드의 3D 그림 — 콘솔 첫 화면의 그림과 같은 재질·조명입니다. 원본 장면은 저장소 밖
- * 3d-scenes/adhaeyo 에 있습니다. 소개 문서는 영상 광고 카드, 자주 묻는 질문은 문의 배너와 같은 그림을 씁니다. */
+ * 3d-scenes/adhaeyo 에 있습니다. 가입·충전·등록 카드는 콘솔 '시작하는 방법'의 단계 그림과 같은 물건입니다. */
 const ART: Record<GuideSlug, string> = {
-  about: artVideo,
+  about: artAbout,
   signup: artSignup,
   charge: artCharge,
   register: artRegister,
