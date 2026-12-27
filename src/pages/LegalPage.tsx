@@ -36,10 +36,21 @@ function Segs({ segs }: { segs: LegalSeg[] }) {
 /* 원문의 줄바꿈을 그대로 보여 주려고 whitespace-pre-line 을 씁니다. */
 const TEXT = "text-base leading-[1.8] whitespace-pre-line break-words text-ink-2"
 
-function Items({ items, ordered, depth }: { items: LegalItem[]; ordered: boolean; depth: number }) {
+function Items({
+  items,
+  ordered,
+  depth,
+  start,
+}: {
+  items: LegalItem[]
+  ordered: boolean
+  depth: number
+  start?: number
+}) {
   const List = ordered ? "ol" : "ul"
   return (
     <List
+      {...(ordered && start ? { start } : {})}
       className={cx(
         "grid gap-2 pl-6",
         TEXT,
@@ -89,7 +100,7 @@ function Blocks({ blocks, depth = 0 }: { blocks: LegalBlock[]; depth?: number })
               )}
             </div>
           )
-        if ("ol" in b) return <Items key={i} items={b.ol} ordered depth={depth} />
+        if ("ol" in b) return <Items key={i} items={b.ol} ordered depth={depth} start={b.start} />
         if ("ul" in b) return <Items key={i} items={b.ul} ordered={false} depth={depth} />
         if ("note" in b)
           return (
