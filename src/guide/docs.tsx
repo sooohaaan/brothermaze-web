@@ -46,13 +46,15 @@ import about1 from "../assets/guide/faq-1.webp"
  * 운영 정책은 약관의 일부이므로 내용을 고칠 때는 원문과 함께 고쳐 주세요.
  */
 
-/* 읽는 순서대로 묶습니다 — 시작하기 → 광고 운영 → 정책·도움말 */
+/* 읽는 순서대로 묶습니다 — 시작하기 → 광고 운영 → 약관·정책·도움말.
+ * 약관(이용약관·개인정보 처리방침·마케팅 수신 동의)은 가이드 문서가 아니라 따로 둔
+ * 페이지(src/legal/)이고, 목록에서는 서비스 운영 정책 바로 아래에 함께 보여 줍니다. */
 export type GuideGroup = "start" | "operate" | "help"
 
 export const GROUPS: { id: GuideGroup; title: string }[] = [
   { id: "start", title: "시작하기" },
   { id: "operate", title: "광고 운영" },
-  { id: "help", title: "정책·도움말" },
+  { id: "help", title: "약관·정책·도움말" },
 ]
 
 export type GuideSection = {

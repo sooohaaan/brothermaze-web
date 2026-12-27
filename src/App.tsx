@@ -281,7 +281,7 @@ function Header({
   openGuide: (d?: GuideSlug, at?: string) => void
 }) {
   const scrolled = useScrolled(8)
-  /* 약관 화면의 머리는 이용 가이드와 같습니다(메뉴 없이 홈·로그인·광고 시작하기). */
+  /* 약관 화면은 이용 가이드 목록에 함께 있어, 머리도 이용 가이드와 같습니다. */
   const slim = site === "guide" || site === "legal"
   const links =
     slim
@@ -310,37 +310,26 @@ function Header({
     >
       <Container className="flex h-16 items-center justify-between gap-4 sm:gap-6">
         <a
-          href={
-            site === "guide"
-              ? BASE + guidePath()
-              : site === "legal"
-                ? BASE + siteMeta("adhaeyo").path
-                : "#top"
-          }
+          href={slim ? BASE + guidePath() : "#top"}
           onClick={(e) => {
             if (!isPlainClick(e)) return
-            if (site === "guide") {
+            if (slim) {
               e.preventDefault()
               openGuide()
-              return
-            }
-            if (site === "legal") {
-              e.preventDefault()
-              go("adhaeyo")
               return
             }
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
           aria-label={`${
-            site === "guide"
+            slim
               ? "광고해요 이용 가이드"
-              : site === "adhaeyo" || site === "legal"
+              : site === "adhaeyo"
                 ? "광고해요"
                 : "보면소득"
           } 처음으로`}
           className="inline-flex min-h-11 items-center"
         >
-          <Logo site={site === "legal" ? "adhaeyo" : site} compact />
+          <Logo site={site === "legal" ? "guide" : site} compact />
         </a>
         <nav
           aria-label="페이지 안 이동"
@@ -599,8 +588,10 @@ export default function App() {
       <Header site={site} go={go} openGuide={openGuide} />
       {site === "bomyeon" && <BomeonPage onSwitchToAd={() => go("adhaeyo")} />}
       {site === "adhaeyo" && <GwanggoPage />}
-      {site === "guide" && <GuidePage slug={doc} missing={route.missing} open={openGuide} />}
-      {site === "legal" && <LegalPage slug={legal!} />}
+      {site === "guide" && (
+        <GuidePage slug={doc} missing={route.missing} open={openGuide} openLegal={openLegal} />
+      )}
+      {site === "legal" && <LegalPage slug={legal!} open={openGuide} openLegal={openLegal} />}
       <Footer site={site} legal={legal} go={go} openGuide={openGuide} openLegal={openLegal} />
       {!CAPTURE && site !== "guide" && site !== "legal" && <MobileCTA site={site} />}
     </div>

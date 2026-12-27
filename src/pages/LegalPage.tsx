@@ -1,7 +1,9 @@
-import type { ReactNode } from "react"
+import type { MouseEvent, ReactNode } from "react"
 import { Container, cx } from "../shared/ui"
-import { Ext } from "../guide/blocks"
-import { legalMeta, type LegalSlug } from "../sites"
+import { Ext, docHref } from "../guide/blocks"
+import { GROUPS } from "../guide/docs"
+import { MobileDocs, Sidebar, guideLinkClick } from "./GuidePage"
+import { legalMeta, type GuideSlug, type LegalSlug } from "../sites"
 import type { LegalBlock, LegalItem, LegalSeg } from "../legal/types"
 import { TERMS } from "../legal/terms"
 import { PRIVACY } from "../legal/privacy"
@@ -10,8 +12,8 @@ import { MARKETING } from "../legal/marketing"
 /*
  * 광고해요 약관 화면 — /adhaeyo/terms/ (이용약관), /adhaeyo/privacy/ (개인정보 처리방침),
  * /adhaeyo/marketing/ (신규 서비스 및 마케팅 수신 동의).
- * 본문은 src/legal/ 의 원문을 그대로 그립니다. 가이드처럼 목차나 그림을 두지 않고
- * 읽기 좋은 폭의 글 한 단으로만 보여 줍니다.
+ * 본문은 src/legal/ 의 원문을 그대로 그립니다. 이용 가이드와 같은 목록을 왼쪽에 두어
+ * 서비스 운영 정책과 약관을 오갈 수 있게 하고, 본문에는 그림이나 꾸밈을 더하지 않습니다.
  */
 const BODY: Record<LegalSlug, LegalBlock[]> = { terms: TERMS, privacy: PRIVACY, marketing: MARKETING }
 
@@ -146,16 +148,36 @@ function Blocks({ blocks, depth = 0 }: { blocks: LegalBlock[]; depth?: number })
   )
 }
 
-export default function LegalPage({ slug }: { slug: LegalSlug }) {
+export default function LegalPage({
+  slug,
+  open,
+  openLegal,
+}: {
+  slug: LegalSlug
+  open: (slug?: GuideSlug, at?: string) => void
+  openLegal: (slug: LegalSlug) => void
+}) {
   const meta = legalMeta(slug)
+  const onClick = (e: MouseEvent) => guideLinkClick(e, { open, openLegal })
   return (
-    <main id="main">
-      <Container className="pt-10 pb-20 md:pt-16 md:pb-28">
-        <article className="mx-auto max-w-[780px]">
-          <h1 className="text-[30px] leading-[1.3] font-bold tracking-[-0.01em] text-ink-strong md:text-[40px]">
+    <main id="main" onClick={onClick}>
+      <Container className="grid gap-10 pt-8 pb-20 md:pt-12 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-16 lg:pb-30">
+        <Sidebar legal={slug} active="" />
+        <article className="min-w-0 max-w-[780px]">
+          <nav aria-label="현재 위치" className="text-[14px] font-semibold text-ink-3">
+            <a href={docHref()} data-doc="" className="inline-flex min-h-11 items-center hover:text-brand-700">
+              이용 가이드
+            </a>
+            <span aria-hidden className="mx-2 text-line">/</span>
+            <span>{GROUPS.find((g) => g.id === "help")!.title}</span>
+          </nav>
+          <h1 className="mt-4 text-[30px] leading-[1.3] font-bold tracking-[-0.01em] text-ink-strong md:text-[40px]">
             {meta.heading ?? meta.title}
           </h1>
           <p className="mt-3 text-[15px] font-semibold text-ink-3">시행일 {meta.effective}</p>
+          <div key={slug} className="mt-5">
+            <MobileDocs legal={slug} />
+          </div>
           <div className="mt-10 grid gap-4 md:mt-12 [&>*]:min-w-0">
             <Blocks blocks={BODY[slug]} />
           </div>
