@@ -7,17 +7,21 @@ import {
   GUIDE_DOCS,
   GUIDE_HOME,
   guidePath,
+  legalMeta,
   siteMeta,
   type GuideSlug,
+  type LegalSlug,
   type SiteId,
 } from "./sites"
 import BomeonPage from "./pages/BomeonPage"
 import GwanggoPage from "./pages/GwanggoPage"
 import GuidePage from "./pages/GuidePage"
+import LegalPage from "./pages/LegalPage"
 
 /* guide — 광고해요 서비스 이용 가이드(/adhaeyo/guide/) */
-type Site = SiteId | "guide"
-type Route = { site: Site; doc?: GuideSlug; missing?: boolean }
+/* legal — 광고해요 약관(/adhaeyo/terms/, /adhaeyo/privacy/) */
+type Site = SiteId | "guide" | "legal"
+type Route = { site: Site; doc?: GuideSlug; legal?: LegalSlug; missing?: boolean }
 
 /* 화면을 바꿀 때 문서 메타도 함께 갱신합니다. */
 function setMeta(attr: "name" | "property", key: string, value: string) {
@@ -98,6 +102,8 @@ function readRoute(): Route {
     /* 없는 문서 주소는 목차를 보여 주되, 찾는 문서가 없다고 알려 줍니다. */
     return { site: "guide", doc, missing: !!g[1] && !doc }
   }
+  const l = path.match(/\/adhaeyo\/(terms|privacy)\/?$/)
+  if (l) return { site: "legal", legal: l[1] as LegalSlug }
   /* 광고해요 아래의 없는 주소(404.html 로 열림)도 광고해요 홈을 보여 줍니다. */
   if (/\/adhaeyo(\/|$)/.test(path)) return { site: "adhaeyo" }
   /* 이전에 공유된 ?site=adhaeyo 링크도 계속 열리도록 */
@@ -107,11 +113,13 @@ function readRoute(): Route {
 
 const GUIDE_URL = BASE + guidePath()
 
-function routeUrl({ site, doc }: Route) {
+function routeUrl({ site, doc, legal }: Route) {
+  if (site === "legal") return BASE + legalMeta(legal!).path
   return BASE + (site === "guide" ? guidePath(doc) : siteMeta(site).path)
 }
 
-function routeMeta({ site, doc }: Route) {
+function routeMeta({ site, doc, legal }: Route) {
+  if (site === "legal") return legalMeta(legal!)
   if (site !== "guide") return siteMeta(site)
   if (!doc) return GUIDE_HOME
   const d = GUIDE_DOCS.find((x) => x.slug === doc)!
@@ -132,7 +140,7 @@ function useSite() {
     setMeta("property", "og:title", meta.title)
     setMeta("property", "og:description", meta.description)
     setCanonical(window.location.origin + routeUrl(route))
-  }, [route.site, route.doc])
+  }, [route.site, route.doc, route.legal])
   /* at — 문서 안의 단락 id. 주소에 #at 을 붙이면 DocView 가 그 단락으로 옮겨 줍니다. */
   const nav = useCallback((next: Route, at?: string) => {
     window.history.pushState(null, "", routeUrl(next) + (at ? `#${at}` : ""))
@@ -144,7 +152,8 @@ function useSite() {
     (doc?: GuideSlug, at?: string) => nav({ site: "guide", doc }, at),
     [nav],
   )
-  return [route, go, openGuide] as const
+  const openLegal = useCallback((legal: LegalSlug) => nav({ site: "legal", legal }), [nav])
+  return [route, go, openGuide, openLegal] as const
 }
 
 function useScrolled(threshold: number) {
@@ -272,8 +281,10 @@ function Header({
   openGuide: (d?: GuideSlug, at?: string) => void
 }) {
   const scrolled = useScrolled(8)
+  /* 약관 화면의 머리는 이용 가이드와 같습니다(메뉴 없이 홈·로그인·광고 시작하기). */
+  const slim = site === "guide" || site === "legal"
   const links =
-    site === "guide"
+    slim
       ? []
       : site === "adhaeyo"
       ? [
@@ -299,7 +310,13 @@ function Header({
     >
       <Container className="flex h-16 items-center justify-between gap-4 sm:gap-6">
         <a
-          href={site === "guide" ? BASE + guidePath() : "#top"}
+          href={
+            site === "guide"
+              ? BASE + guidePath()
+              : site === "legal"
+                ? BASE + siteMeta("adhaeyo").path
+                : "#top"
+          }
           onClick={(e) => {
             if (!isPlainClick(e)) return
             if (site === "guide") {
@@ -307,18 +324,23 @@ function Header({
               openGuide()
               return
             }
+            if (site === "legal") {
+              e.preventDefault()
+              go("adhaeyo")
+              return
+            }
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
           aria-label={`${
             site === "guide"
               ? "광고해요 이용 가이드"
-              : site === "adhaeyo"
+              : site === "adhaeyo" || site === "legal"
                 ? "광고해요"
                 : "보면소득"
           } 처음으로`}
           className="inline-flex min-h-11 items-center"
         >
-          <Logo site={site} compact />
+          <Logo site={site === "legal" ? "adhaeyo" : site} compact />
         </a>
         <nav
           aria-label="페이지 안 이동"
@@ -347,7 +369,7 @@ function Header({
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
-          {site === "guide" ? (
+          {slim ? (
             <>
               <button
                 type="button"
@@ -466,12 +488,16 @@ function Footer({
   site,
   go,
   openGuide,
+  legal,
+  openLegal,
 }: {
   site: Site
+  legal?: LegalSlug
   go: (s: Site) => void
   openGuide: (d?: GuideSlug, at?: string) => void
+  openLegal: (d: LegalSlug) => void
 }) {
-  /* 이용 가이드는 광고해요에 속합니다. 로고와 약관을 이 값으로 고릅니다. */
+  /* 이용 가이드와 약관은 광고해요에 속합니다. 로고와 약관을 이 값으로 고릅니다. */
   const brand = site === "bomyeon" ? "bomyeon" : "adhaeyo"
   /* 광고해요 쪽에서는 이용 가이드와 서비스 운영 정책(약관의 일부)을 함께 둡니다. */
   const guideLink = (slug: GuideSlug | undefined, label: string) => (
@@ -524,22 +550,34 @@ function Footer({
           </button>
           {site !== "bomyeon" && guideLink(undefined, "이용 가이드")}
           {site !== "bomyeon" && guideLink("policy", "서비스 운영 정책")}
-          <a
-            href={LINKS.terms[brand]}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center hover:text-ink"
-          >
-            이용약관
-          </a>
-          <a
-            href={LINKS.privacy[brand]}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center hover:text-ink"
-          >
-            개인정보 처리방침
-          </a>
+          {/* 광고해요 약관은 이 사이트 안의 고정 주소로, 보면소득 약관은 노션 문서로 엽니다. */}
+          {(["terms", "privacy"] as const).map((slug) =>
+            brand === "adhaeyo" ? (
+              <a
+                key={slug}
+                href={BASE + legalMeta(slug).path}
+                onClick={(e) => {
+                  if (!isPlainClick(e)) return
+                  e.preventDefault()
+                  openLegal(slug)
+                }}
+                aria-current={site === "legal" && legal === slug ? "page" : undefined}
+                className="inline-flex min-h-11 items-center hover:text-ink"
+              >
+                {slug === "terms" ? "이용약관" : "개인정보 처리방침"}
+              </a>
+            ) : (
+              <a
+                key={slug}
+                href={LINKS[slug][brand]}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center hover:text-ink"
+              >
+                {slug === "terms" ? "이용약관" : "개인정보 처리방침"}
+              </a>
+            ),
+          )}
         </nav>
       </Container>
     </footer>
@@ -547,9 +585,9 @@ function Footer({
 }
 
 export default function App() {
-  const [route, go, openGuide] = useSite()
-  const { site, doc } = route
-  useReveal(site + (doc ?? ""))
+  const [route, go, openGuide, openLegal] = useSite()
+  const { site, doc, legal } = route
+  useReveal(site + (doc ?? "") + (legal ?? ""))
   return (
     <div id="top">
       <a
@@ -562,8 +600,9 @@ export default function App() {
       {site === "bomyeon" && <BomeonPage onSwitchToAd={() => go("adhaeyo")} />}
       {site === "adhaeyo" && <GwanggoPage />}
       {site === "guide" && <GuidePage slug={doc} missing={route.missing} open={openGuide} />}
-      <Footer site={site} go={go} openGuide={openGuide} />
-      {!CAPTURE && site !== "guide" && <MobileCTA site={site} />}
+      {site === "legal" && <LegalPage slug={legal!} />}
+      <Footer site={site} legal={legal} go={go} openGuide={openGuide} openLegal={openLegal} />
+      {!CAPTURE && site !== "guide" && site !== "legal" && <MobileCTA site={site} />}
     </div>
   )
 }

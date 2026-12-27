@@ -14,7 +14,9 @@ export const LINKS = {
   playStore: "https://play.google.com/store/apps/details?id=com.brothermaze.bomyeon", // [확정]
   console: "https://www.bomyeon.com", // [확정] 광고해요 가입·로그인
   /* 약관은 서비스마다 문서가 다릅니다. 현행 사이트 푸터는 보면소득의 두 주소가 서로
-   * 바뀌어 있어 문서 제목을 보고 맞췄고, 광고해요는 콘솔 가입 화면의 주소입니다. */
+   * 바뀌어 있어 문서 제목을 보고 맞췄습니다. 광고해요 약관은 이 사이트의
+   * /adhaeyo/terms/ 와 /adhaeyo/privacy/ 로 옮겼고(src/legal/), 아래 adhaeyo 주소는
+   * 옮겨 온 노션 원문의 주소입니다. */
   terms: {
     bomyeon: "https://brothermaze.notion.site/a076b4859fdf4d17b9e7c292196b5027", // [확정]
     adhaeyo: "https://brothermaze.notion.site/609f5e9f75684e319d81b78dcd66e201", // [확정]
