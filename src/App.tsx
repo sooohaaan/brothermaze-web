@@ -19,7 +19,7 @@ import GuidePage from "./pages/GuidePage"
 import LegalPage from "./pages/LegalPage"
 
 /* guide — 광고해요 서비스 이용 가이드(/adhaeyo/guide/) */
-/* legal — 광고해요 약관(/adhaeyo/terms/, /adhaeyo/privacy/) */
+/* legal — 광고해요 약관(/adhaeyo/terms/, /adhaeyo/privacy/, /adhaeyo/marketing/) */
 type Site = SiteId | "guide" | "legal"
 type Route = { site: Site; doc?: GuideSlug; legal?: LegalSlug; missing?: boolean }
 
@@ -102,7 +102,7 @@ function readRoute(): Route {
     /* 없는 문서 주소는 목차를 보여 주되, 찾는 문서가 없다고 알려 줍니다. */
     return { site: "guide", doc, missing: !!g[1] && !doc }
   }
-  const l = path.match(/\/adhaeyo\/(terms|privacy)\/?$/)
+  const l = path.match(/\/adhaeyo\/(terms|privacy|marketing)\/?$/)
   if (l) return { site: "legal", legal: l[1] as LegalSlug }
   /* 광고해요 아래의 없는 주소(404.html 로 열림)도 광고해요 홈을 보여 줍니다. */
   if (/\/adhaeyo(\/|$)/.test(path)) return { site: "adhaeyo" }
