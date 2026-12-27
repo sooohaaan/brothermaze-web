@@ -5,7 +5,7 @@ import path from 'node:path'
 
 import fs from 'node:fs'
 import siteConfiguration from './.figma/make/site.json'
-import { GUIDE_DOCS, GUIDE_HOME, SITES, guidePath } from './src/sites'
+import { GUIDE_DOCS, GUIDE_HOME, LEGAL_DOCS, SITES, guidePath } from './src/sites'
 import { ADHAEYO_FAQ, GUIDE_FAQ } from './src/content'
 
 // Vite config — https://vitejs.dev/config/
@@ -105,7 +105,7 @@ function multiSiteHtml(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = (req.url || '').split('?')[0]
-        if (!/^\/adhaeyo(\/guide(\/[a-z-]+)?)?\/?$/.test(url)) return next()
+        if (!/^\/adhaeyo(\/guide(\/[a-z-]+)?|\/terms|\/privacy)?\/?$/.test(url)) return next()
         try {
           const shell = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8')
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -146,7 +146,9 @@ function multiSiteHtml(): Plugin {
       }).replace(/</g, '\\u003c')
       const faqPath = guidePath('faq')
 
-      for (const meta of [...SITES, ...guidePages]) {
+      /* 약관(이용약관·개인정보 처리방침)도 주소마다 한 벌씩 */
+      const pages = [...SITES, ...guidePages, ...LEGAL_DOCS]
+      for (const meta of pages) {
         if (!meta.path) continue
         const dir = path.join(outDir, meta.path)
         fs.mkdirSync(dir, { recursive: true })
@@ -176,7 +178,7 @@ function multiSiteHtml(): Plugin {
 
       /* 사이트맵과 robots.txt — 주소는 og:image 와 같은 배포 주소를 기준으로 */
       if (origin) {
-        const urls = ['', ...[...SITES, ...guidePages].map((m) => m.path).filter(Boolean)]
+        const urls = ['', ...pages.map((m) => m.path).filter(Boolean)]
         const sitemap =
           '<?xml version="1.0" encoding="UTF-8"?>\n' +
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

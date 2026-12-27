@@ -111,3 +111,40 @@ export const GUIDE_DOCS: GuideMeta[] = [
 
 export const guidePath = (slug?: GuideSlug) =>
   GUIDE_HOME.path + (slug ? `${slug}/` : "")
+
+/*
+ * 광고해요 약관 — 이용약관과 개인정보 처리방침. 이용 가이드와 따로 둔 고정 주소입니다.
+ * 푸터와 광고주 콘솔의 가입 화면이 이 주소로 연결됩니다. 본문은 src/legal/ 에 있습니다.
+ */
+export type LegalSlug = "terms" | "privacy"
+
+export type LegalMeta = {
+  slug: LegalSlug
+  path: string
+  title: string
+  description: string
+  ogImage: string
+  /* 시행일 */
+  effective: string
+}
+
+export const LEGAL_DOCS: LegalMeta[] = [
+  {
+    slug: "terms",
+    path: "adhaeyo/terms/",
+    title: "광고해요 이용약관",
+    description: "광고해요 서비스 이용 조건과 절차, 회사와 이용자의 권리·의무를 정한 약관입니다.",
+    ogImage: "og-adhaeyo.png",
+    effective: "2024년 5월 1일",
+  },
+  {
+    slug: "privacy",
+    path: "adhaeyo/privacy/",
+    title: "광고해요 개인정보 처리방침",
+    description: "광고해요가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 이용자의 권리를 안내합니다.",
+    ogImage: "og-adhaeyo.png",
+    effective: "2024년 5월 1일",
+  },
+]
+
+export const legalMeta = (slug: LegalSlug) => LEGAL_DOCS.find((d) => d.slug === slug)!
