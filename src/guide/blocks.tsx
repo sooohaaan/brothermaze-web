@@ -1,12 +1,15 @@
 import type { ReactNode } from "react"
 import { AD_DIFFERENCES, AD_LENGTHS, AD_PRICE, BANNER_CPC, REWARD } from "../content"
 import { Check, cx } from "../shared/ui"
-import { guidePath, type GuideSlug } from "../sites"
+import { guidePath, legalMeta, type GuideSlug, type LegalSlug } from "../sites"
 import artVideo from "../assets/3d/guide-video.webp"
 import artBanner from "../assets/3d/guide-banner.webp"
 
 export const docHref = (slug?: GuideSlug, at?: string) =>
   import.meta.env.BASE_URL + guidePath(slug) + (at ? `#${at}` : "")
+
+/* 약관 페이지 주소 — 이용 가이드 목록에서 약관으로 갈 때 */
+export const legalHref = (slug: LegalSlug) => import.meta.env.BASE_URL + legalMeta(slug).path
 
 /*
  * 가이드 본문용 블록 — 노션의 번호 목록·글머리표·콜아웃·표·이미지를

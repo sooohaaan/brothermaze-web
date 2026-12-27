@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { COMPANY, LINKS } from "../content"
 import { Container, SplitWords, cx, isPlainClick } from "../shared/ui"
-import { GUIDE_HOME, type GuideSlug } from "../sites"
+import { GUIDE_HOME, LEGAL_DOCS, type GuideSlug, type LegalSlug } from "../sites"
 import { DOCS, GROUPS, docBySlug, type GuideDoc } from "../guide/docs"
-import { docHref } from "../guide/blocks"
+import { docHref, legalHref } from "../guide/blocks"
 import { DocIcon } from "../guide/icons"
 import logoBomyeon from "../assets/logo-bomyeon.png"
 import artAbout from "../assets/3d/guide-about.webp"
@@ -28,24 +28,37 @@ type Props = {
   /** 주소의 문서가 없을 때 — 목차 위에 안내를 띄웁니다. */
   missing?: boolean
   open: (slug?: GuideSlug, at?: string) => void
+  openLegal: (slug: LegalSlug) => void
 }
 
-export default function GuidePage({ slug, missing, open }: Props) {
-  /* 본문 안의 가이드 링크(data-doc)는 새로고침 없이 화면만 바꿉니다. */
-  const onClick = (e: MouseEvent) => {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-doc]")
-    if (!a || !isPlainClick(e)) return
+/* 가이드 링크(data-doc)와 약관 링크(data-legal)는 새로고침 없이 화면만 바꿉니다.
+ * 약관 화면(LegalPage)도 같은 목록을 쓰므로 함께 씁니다. */
+export function guideLinkClick(
+  e: MouseEvent,
+  { slug, open, openLegal }: Pick<Props, "slug" | "open" | "openLegal">,
+) {
+  const l = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-legal]")
+  if (l && isPlainClick(e)) {
     e.preventDefault()
-    const to = (a.dataset.doc || undefined) as GuideSlug | undefined
-    const at = a.dataset.at
-    /* 같은 문서 안의 단락 링크는 주소의 #만 바꾸고 그 자리로 옮깁니다. */
-    if (at && to === slug) {
-      window.history.pushState(null, "", `#${at}`)
-      document.getElementById(at)?.scrollIntoView({ block: "start" })
-      return
-    }
-    open(to, at)
+    openLegal(l.dataset.legal as LegalSlug)
+    return
   }
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-doc]")
+  if (!a || !isPlainClick(e)) return
+  e.preventDefault()
+  const to = (a.dataset.doc || undefined) as GuideSlug | undefined
+  const at = a.dataset.at
+  /* 같은 문서 안의 단락 링크는 주소의 #만 바꾸고 그 자리로 옮깁니다. */
+  if (at && to === slug) {
+    window.history.pushState(null, "", `#${at}`)
+    document.getElementById(at)?.scrollIntoView({ block: "start" })
+    return
+  }
+  open(to, at)
+}
+
+export default function GuidePage({ slug, missing, open, openLegal }: Props) {
+  const onClick = (e: MouseEvent) => guideLinkClick(e, { slug, open, openLegal })
 
   return (
     <main id="main" onClick={onClick}>
@@ -149,6 +162,22 @@ function Hub({ missing }: { missing?: boolean }) {
                     </li>
                   )}
                 </ul>
+                {/* 약관은 문서 카드가 아니라 따로 둔 페이지라, 정책 묶음 아래에 링크로 잇습니다. */}
+                {g.id === "help" && (
+                  <nav aria-label="약관" className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 md:mt-6">
+                    <span className="mr-2 text-[15px] font-bold text-ink-3">약관</span>
+                    {LEGAL_DOCS.map((m) => (
+                      <a
+                        key={m.slug}
+                        href={legalHref(m.slug)}
+                        data-legal={m.slug}
+                        className="inline-flex min-h-11 items-center rounded-full bg-fill-2 px-4 text-[15px] font-semibold text-ink-2 ring-1 ring-line transition-colors hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        {m.short}
+                      </a>
+                    ))}
+                  </nav>
+                )}
               </div>
             )
           })}
@@ -384,7 +413,8 @@ function DocView({ doc }: { doc: GuideDoc }) {
   )
 }
 
-function Sidebar({ doc, active }: { doc: GuideDoc; active: string }) {
+/* doc — 지금 보는 가이드 문서, legal — 지금 보는 약관(약관 화면에서 쓸 때) */
+export function Sidebar({ doc, legal, active }: { doc?: GuideDoc; legal?: LegalSlug; active: string }) {
   /* 목록이 길어 스크롤될 때, 지금 읽는 항목이 늘 보이게 합니다. */
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -395,7 +425,7 @@ function Sidebar({ doc, active }: { doc: GuideDoc; active: string }) {
     const r = el.getBoundingClientRect()
     if (r.top < b.top || r.bottom > b.bottom)
       box.current.scrollTop += r.top - b.top - b.height / 3
-  }, [active, doc.slug])
+  }, [active, doc?.slug, legal])
   return (
     <aside aria-label="가이드 목록" className="hidden lg:block">
       <div ref={box} className="sticky top-[96px] max-h-[calc(100vh-120px)] overflow-y-auto pr-2 pb-8">
@@ -414,7 +444,7 @@ function Sidebar({ doc, active }: { doc: GuideDoc; active: string }) {
             <p className="px-3 text-[13px] font-bold text-ink-3">{g.title}</p>
             <ul className="mt-2 grid gap-0.5">
               {DOCS.filter((d) => d.group === g.id).map((d) => {
-                const on = d.slug === doc.slug
+                const on = d.slug === doc?.slug
                 return (
                   <li key={d.slug}>
                     <a
@@ -470,6 +500,22 @@ function Sidebar({ doc, active }: { doc: GuideDoc; active: string }) {
                         })}
                       </ul>
                     )}
+                    {/* 약관은 서비스 운영 정책 바로 아래에 둡니다. */}
+                    {g.id === "help" && d.slug === "policy" &&
+                      LEGAL_DOCS.map((m) => (
+                        <a
+                          key={m.slug}
+                          href={legalHref(m.slug)}
+                          data-legal={m.slug}
+                          aria-current={m.slug === legal ? "page" : undefined}
+                          className={cx(
+                            "flex min-h-10 items-center rounded-xl px-3 text-[15px] font-semibold transition-colors",
+                            m.slug === legal ? "bg-brand-50 text-brand-700" : "text-ink-2 hover:bg-fill-2 hover:text-ink",
+                          )}
+                        >
+                          {m.short}
+                        </a>
+                      ))}
                   </li>
                 )
               })}
@@ -602,7 +648,7 @@ function MobileSectionBar({ doc, active }: { doc: GuideDoc; active: string }) {
 }
 
 /* 모바일 — 다른 가이드 문서로 가는 목록 (데스크톱은 왼쪽 목록) */
-function MobileDocs({ doc }: { doc: GuideDoc }) {
+export function MobileDocs({ doc, legal }: { doc?: GuideDoc; legal?: LegalSlug }) {
   const ref = useRef<HTMLDetailsElement>(null)
   return (
     <details ref={ref} className="group mt-3 rounded-2xl bg-fill-2 ring-1 ring-line lg:hidden">
@@ -622,16 +668,32 @@ function MobileDocs({ doc }: { doc: GuideDoc }) {
                   <a
                     href={docHref(d.slug)}
                     data-doc={d.slug}
-                    aria-current={d.slug === doc.slug ? "page" : undefined}
+                    aria-current={d.slug === doc?.slug ? "page" : undefined}
                     /* 지금 보는 문서를 다시 골라도 접습니다. */
                     onClick={() => ref.current && (ref.current.open = false)}
                     className={cx(
                       "flex min-h-11 items-center text-[15px]",
-                      d.slug === doc.slug ? "font-bold text-brand-700" : "text-ink-2 hover:text-brand-700",
+                      d.slug === doc?.slug ? "font-bold text-brand-700" : "text-ink-2 hover:text-brand-700",
                     )}
                   >
                     {d.title}
                   </a>
+                  {g.id === "help" && d.slug === "policy" &&
+                    LEGAL_DOCS.map((m) => (
+                      <a
+                        key={m.slug}
+                        href={legalHref(m.slug)}
+                        data-legal={m.slug}
+                        aria-current={m.slug === legal ? "page" : undefined}
+                        onClick={() => ref.current && (ref.current.open = false)}
+                        className={cx(
+                          "flex min-h-11 items-center text-[15px]",
+                          m.slug === legal ? "font-bold text-brand-700" : "text-ink-2 hover:text-brand-700",
+                        )}
+                      >
+                        {m.short}
+                      </a>
+                    ))}
                 </li>
               ))}
             </ul>

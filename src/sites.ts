@@ -114,7 +114,8 @@ export const guidePath = (slug?: GuideSlug) =>
 
 /*
  * 광고해요 약관 — 이용약관, 개인정보 처리방침, 마케팅 수신 동의. 이용 가이드와 따로 둔 고정 주소입니다.
- * 푸터와 광고주 콘솔의 가입 화면이 이 주소로 연결됩니다. 본문은 src/legal/ 에 있습니다.
+ * 푸터와 광고주 콘솔의 가입 화면, 이용 가이드 목록(정책 옆)이 이 주소로 연결됩니다.
+ * 본문은 src/legal/ 에 있습니다.
  */
 export type LegalSlug = "terms" | "privacy" | "marketing"
 
@@ -122,6 +123,8 @@ export type LegalMeta = {
   slug: LegalSlug
   path: string
   title: string
+  /* 이용 가이드 목록에 쓰는 짧은 이름 */
+  short: string
   /* 화면 제목이 브라우저 제목과 다를 때만(원문 제목 그대로) */
   heading?: string
   description: string
@@ -135,6 +138,7 @@ export const LEGAL_DOCS: LegalMeta[] = [
     slug: "terms",
     path: "adhaeyo/terms/",
     title: "광고해요 이용약관",
+    short: "이용약관",
     description: "광고해요 서비스 이용 조건과 절차, 회사와 이용자의 권리·의무를 정한 약관입니다.",
     ogImage: "og-adhaeyo.png",
     effective: "2024년 5월 1일",
@@ -143,6 +147,7 @@ export const LEGAL_DOCS: LegalMeta[] = [
     slug: "privacy",
     path: "adhaeyo/privacy/",
     title: "광고해요 개인정보 처리방침",
+    short: "개인정보 처리방침",
     description: "광고해요가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 이용자의 권리를 안내합니다.",
     ogImage: "og-adhaeyo.png",
     effective: "2024년 5월 1일",
@@ -151,6 +156,7 @@ export const LEGAL_DOCS: LegalMeta[] = [
     slug: "marketing",
     path: "adhaeyo/marketing/",
     title: "광고해요 신규 서비스 및 마케팅 수신 동의",
+    short: "마케팅 수신 동의",
     heading: "신규 서비스 및 마케팅 수신 동의",
     description: "광고해요의 신규 서비스·마케팅 정보 수신 동의(선택) 내용을 안내합니다.",
     ogImage: "og-adhaeyo.png",
