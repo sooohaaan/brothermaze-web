@@ -9,7 +9,8 @@ export type LegalItem = { s: LegalSeg[]; c?: LegalBlock[] }
 export type LegalBlock =
   | { h: string }
   | { p: LegalSeg[]; c?: LegalBlock[] }
-  | { ol: LegalItem[] }
+  /* start — 원문이 번호를 1이 아닌 수부터 세는 목록(앞 문단에서 이어지는 번호) */
+  | { ol: LegalItem[]; start?: number }
   | { ul: LegalItem[] }
   | { note: LegalSeg[] }
   | { table: { head: LegalSeg[][]; rows: LegalSeg[][][] } }

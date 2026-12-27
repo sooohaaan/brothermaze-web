@@ -351,6 +351,7 @@ export const PRIVACY: LegalBlock[] = [
     }
   },
   {
+    "start": 2,
     "ol": [
       {
         "s": [
