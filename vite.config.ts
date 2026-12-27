@@ -105,7 +105,7 @@ function multiSiteHtml(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = (req.url || '').split('?')[0]
-        if (!/^\/adhaeyo(\/guide(\/[a-z-]+)?|\/terms|\/privacy)?\/?$/.test(url)) return next()
+        if (!/^\/adhaeyo(\/guide(\/[a-z-]+)?|\/terms|\/privacy|\/marketing)?\/?$/.test(url)) return next()
         try {
           const shell = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8')
           res.setHeader('Content-Type', 'text/html; charset=utf-8')

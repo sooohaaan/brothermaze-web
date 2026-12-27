@@ -15,7 +15,7 @@ export const LINKS = {
   console: "https://www.bomyeon.com", // [확정] 광고해요 가입·로그인
   /* 약관은 서비스마다 문서가 다릅니다. 현행 사이트 푸터는 보면소득의 두 주소가 서로
    * 바뀌어 있어 문서 제목을 보고 맞췄습니다. 광고해요 약관은 이 사이트의
-   * /adhaeyo/terms/ 와 /adhaeyo/privacy/ 로 옮겼고(src/legal/), 아래 adhaeyo 주소는
+   * /adhaeyo/terms/ 와 /adhaeyo/privacy/ 로 옮겼고(마케팅 수신 동의는 /adhaeyo/marketing/)(src/legal/), 아래 adhaeyo 주소는
    * 옮겨 온 노션 원문의 주소입니다. */
   terms: {
     bomyeon: "https://brothermaze.notion.site/a076b4859fdf4d17b9e7c292196b5027", // [확정]

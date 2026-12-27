@@ -5,13 +5,15 @@ import { legalMeta, type LegalSlug } from "../sites"
 import type { LegalBlock, LegalItem, LegalSeg } from "../legal/types"
 import { TERMS } from "../legal/terms"
 import { PRIVACY } from "../legal/privacy"
+import { MARKETING } from "../legal/marketing"
 
 /*
- * 광고해요 약관 화면 — /adhaeyo/terms/ (이용약관), /adhaeyo/privacy/ (개인정보 처리방침).
+ * 광고해요 약관 화면 — /adhaeyo/terms/ (이용약관), /adhaeyo/privacy/ (개인정보 처리방침),
+ * /adhaeyo/marketing/ (신규 서비스 및 마케팅 수신 동의).
  * 본문은 src/legal/ 의 원문을 그대로 그립니다. 가이드처럼 목차나 그림을 두지 않고
  * 읽기 좋은 폭의 글 한 단으로만 보여 줍니다.
  */
-const BODY: Record<LegalSlug, LegalBlock[]> = { terms: TERMS, privacy: PRIVACY }
+const BODY: Record<LegalSlug, LegalBlock[]> = { terms: TERMS, privacy: PRIVACY, marketing: MARKETING }
 
 function Segs({ segs }: { segs: LegalSeg[] }) {
   return (
@@ -104,7 +106,7 @@ function Blocks({ blocks, depth = 0 }: { blocks: LegalBlock[]; depth?: number })
             aria-label="표"
             className="overflow-x-auto rounded-2xl ring-1 ring-line"
           >
-            <table className="w-full min-w-[560px] border-collapse text-left text-[15px] leading-[1.7] text-ink-2">
+            <table className="w-full min-w-[560px] table-fixed border-collapse text-left text-[15px] leading-[1.7] text-ink-2">
               <thead>
                 <tr className="bg-fill-2">
                   {b.table.head.map((c, j) => (
@@ -140,7 +142,7 @@ export default function LegalPage({ slug }: { slug: LegalSlug }) {
       <Container className="pt-10 pb-20 md:pt-16 md:pb-28">
         <article className="mx-auto max-w-[780px]">
           <h1 className="text-[30px] leading-[1.3] font-bold tracking-[-0.01em] text-ink-strong md:text-[40px]">
-            {meta.title}
+            {meta.heading ?? meta.title}
           </h1>
           <p className="mt-3 text-[15px] font-semibold text-ink-3">시행일 {meta.effective}</p>
           <div className="mt-10 grid gap-4 md:mt-12 [&>*]:min-w-0">
