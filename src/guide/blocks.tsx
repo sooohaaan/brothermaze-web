@@ -4,6 +4,7 @@ import { Check, cx } from "../shared/ui"
 import { guidePath, legalMeta, type GuideSlug, type LegalSlug } from "../sites"
 import artVideo from "../assets/3d/guide-video.webp"
 import artBanner from "../assets/3d/guide-banner.webp"
+import artApp from "../assets/3d/guide-app.webp"
 
 export const docHref = (slug?: GuideSlug, at?: string) =>
   import.meta.env.BASE_URL + guidePath(slug) + (at ? `#${at}` : "")
@@ -600,67 +601,102 @@ export function Glossary({ items }: { items: [string, ReactNode][] }) {
   )
 }
 
-/* 광고 상품 카드 — 콘솔 첫 화면(로그인 전)의 상품 카드와 같은 색·문구·그림입니다. 콘솔에서 카드를
- * 누르면 소개 문서가 열리고, 여기서 다시 누르면 그 상품의 단락으로 갑니다. 색이 곧 상품을
- * 뜻하므로 다른 곳에는 쓰지 않습니다. */
-const PRODUCTS = [
+/* 광고 상품 카드 — 콘솔 첫 화면(로그인 전)의 상품 카드 세 장과 같은 색·문구·그림·HOT 꼬리표입니다.
+ * 영상·배너 카드를 누르면 그 상품의 단락으로 갑니다. 보면소득 카드는 갈 단락이 없어 누를 수 없습니다.
+ * 색이 곧 상품을 뜻하므로 다른 곳에는 쓰지 않습니다. 그림은 글 아래 줄에 놓여 글과 겹치지 않습니다. */
+const PRODUCTS: Array<{
+  id: string
+  href?: string
+  name: string
+  title: string
+  desc: string
+  from: string
+  to: string
+  ink: string
+  art: string
+  tag?: string
+}> = [
+  {
+    id: "app",
+    name: "보면소득",
+    title: "광고해요에 광고를 등록하면,",
+    desc: "광고를 즐겨 보는 '보면소득' 앱 이용자들에게 내 광고가 보여져요.",
+    from: "#fbf7ec",
+    to: "#f6e3b4",
+    ink: "#8a5a00",
+    art: artApp,
+  },
   {
     id: "video",
+    href: "#video",
     name: "영상 광고",
-    when: "끝까지 본 시청에만",
-    price: `${AD_PRICE[15]}원부터`,
-    where: "보면소득에 노출돼요",
+    title: "썸네일 노출은 무제한 무료!",
+    desc: "영상 광고를 끝까지 시청한 경우에만 광고비가 차감돼요.",
     from: "#f1f4fb",
     to: "#c9d8f3",
     ink: "#1a4fb0",
     art: artVideo,
+    tag: "HOT",
   },
   {
     id: "banner",
+    href: "#banner",
     name: "배너 광고",
-    when: "클릭했을 때만",
-    price: `${BANNER_CPC}원부터`,
-    where: "참여소득에 노출돼요",
+    title: "썸네일 노출은 무제한 무료!",
+    desc: `${BANNER_CPC}원부터 누구나 쉽고 부담 없이 배너광고를 시작할 수 있어요.`,
     from: "#f0f7f3",
     to: "#c4ead6",
     ink: "#086337",
     art: artBanner,
+    tag: "HOT",
   },
 ]
 
 export function ProductCards() {
   return (
-    <ul aria-label="광고 상품" className="grid gap-3 md:grid-cols-2">
-      {PRODUCTS.map((p) => (
-        <li key={p.id}>
-          <a
-            href={`#${p.id}`}
-            className="relative flex h-full flex-col rounded-2xl p-5 transition-[filter] hover:brightness-[.98] md:min-h-[212px]"
-            style={{
-              background: `linear-gradient(135deg, ${p.from} 20%, ${p.to})`,
-              boxShadow: `inset 0 0 0 1px ${p.to}`,
-            }}
-          >
-            <span className="text-[14px] leading-[1.4] font-bold" style={{ color: p.ink }}>
-              {p.name}
-            </span>
-            <span className="mt-1.5 text-[19px] leading-[1.4] font-bold text-ink-strong lg:text-[18px] xl:text-[20px]">
-              <span className="block">{p.when}</span>
-              <span className="num block">{p.price}</span>
-            </span>
-            <span className="mt-1.5 text-[14px] leading-[1.5] text-ink-2">{p.where}</span>
-            <img
-              src={p.art}
-              alt=""
-              width={96}
-              height={96}
-              loading="lazy"
-              decoding="async"
-              className="absolute right-3.5 bottom-3 w-16 min-[360px]:w-[min(96px,34%)]"
-            />
-          </a>
-        </li>
-      ))}
+    <ul aria-label="광고 상품" className="grid gap-x-3 gap-y-5 pt-3 md:grid-cols-3">
+      {PRODUCTS.map((p) => {
+        const Box = p.href ? "a" : "div"
+        return (
+          <li key={p.id}>
+            <Box
+              href={p.href}
+              className={`relative flex h-full flex-col rounded-2xl p-5 md:min-h-[236px] ${
+                p.href ? "transition-[filter] hover:brightness-[.98]" : ""
+              }`}
+              style={{
+                background: `linear-gradient(135deg, ${p.from} 20%, ${p.to})`,
+                boxShadow: `inset 0 0 0 1px ${p.to}`,
+              }}
+            >
+              {p.tag && (
+                <span
+                  className="absolute -top-3 right-3 rounded-full px-3 py-1 text-[13px] leading-[1.4] font-bold text-white"
+                  style={{ background: "linear-gradient(90deg, #d4420c, #d92f5e)" }}
+                >
+                  {p.tag}
+                </span>
+              )}
+              <span className="text-[14px] leading-[1.4] font-bold" style={{ color: p.ink }}>
+                {p.name}
+              </span>
+              <span className="mt-1.5 text-[19px] leading-[1.4] font-bold break-keep text-ink-strong md:text-[17px] xl:text-[18px]">
+                {p.title}
+              </span>
+              <span className="mt-1.5 text-[14px] leading-[1.5] break-keep text-ink-2">{p.desc}</span>
+              <img
+                src={p.art}
+                alt=""
+                width={96}
+                height={96}
+                loading="lazy"
+                decoding="async"
+                className="mt-auto w-16 self-end pt-2 md:w-[72px]"
+              />
+            </Box>
+          </li>
+        )
+      })}
     </ul>
   )
 }
