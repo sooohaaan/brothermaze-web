@@ -625,6 +625,7 @@ const PRODUCTS: Array<{
     to: "#f6e3b4",
     ink: "#8a5a00",
     art: artApp,
+    tag: "HOT",
   },
   {
     id: "video",
